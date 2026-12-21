@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
 import { Ban, CheckCircle2, AlertCircle, Unlock, RefreshCw, CloudOff, Cloud } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { getRoomName as centralGetRoomName, resolveToLocalRoomId } from "@/lib/room-mapping"
+import { getRoomName as centralGetRoomName, resolveToLocalRoomId, ROOM_MAPPINGS } from "@/lib/room-mapping"
+
+const localApartments = ROOM_MAPPINGS.map(room => ({ id: Number(room.localId), name: room.localName }))
 
 interface BlockedDate {
   id: string
@@ -66,18 +68,12 @@ export function BookingBlockDates() {
         }
       } else {
         // Fallback to local rooms if Smoobu is not available
-        setApartments([
-          { id: 1, name: "Suite Acies con Balcone" },
-          { id: 2, name: "Suite Acquaroom con Idromassaggio" },
-        ])
+        setApartments(localApartments)
       }
     } catch (err) {
       console.error("[BlockDates] Error loading Smoobu apartments:", err)
       // Fallback
-      setApartments([
-        { id: 1, name: "Suite Acies con Balcone" },
-        { id: 2, name: "Suite Acquaroom con Idromassaggio" },
-      ])
+      setApartments(localApartments)
     } finally {
       setLoadingApartments(false)
     }

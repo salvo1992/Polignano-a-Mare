@@ -42,7 +42,7 @@ export function RoomsPreview() {
                 <div className="relative overflow-hidden">
                   <Image
                     src={room.images[0] || "/placeholder.svg"}
-                    alt={room.name}
+                    alt={room.photos[0].alt}
                     width={400}
                     height={300}
                     className="w-full h-64 object-cover group-hover:scale-110 transition-transform duration-500"

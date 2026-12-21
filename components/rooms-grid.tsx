@@ -64,7 +64,7 @@ ${price > 0 ? `${t("pricePerNightLabel")} €${price}${t("perNight")}` : "Verifi
             <div className="relative overflow-hidden">
               <Image
                 src={room.images[0] || "/placeholder.svg"}
-                alt={room.name}
+                alt={room.photos[0].alt}
                 width={400}
                 height={300}
                 className="w-full h-64 object-cover group-hover:scale-105 transition-transform duration-500"

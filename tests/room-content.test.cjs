@@ -9,7 +9,9 @@ require.extensions['.ts'] = (module, filename) => {
   }).outputText
   module._compile(source, filename)
 }
-const { DEFAULT_ROOM_CONTENT, roomContentSchema, resolveRoomContent, MAX_PHOTO_BYTES, MAX_UPLOAD_BYTES } = require('../lib/room-content.ts')
+const { DEFAULT_ROOM_CONTENT, roomContentSchema, resolveRoomContent, getBookingCover, withRoomContent, MAX_PHOTO_BYTES, MAX_UPLOAD_BYTES } = require('../lib/room-content.ts')
+const { roomNameInput, normalizeRoomName } = require('../lib/room-names.ts')
+const { getRoomName, getRoomIdByName, resolveToLocalRoomId, convertLocalIdToSmoobuApartmentId } = require('../lib/room-mapping.ts')
 const { saveRoomContent, RoomContentError } = require('../lib/room-content-save.ts')
 const current = () => structuredClone(DEFAULT_ROOM_CONTENT[0])
 const draftOf = room => { const { id, ...draft } = room; return draft }
@@ -30,6 +32,77 @@ test('both existing room defaults are valid and retain their identity', () => {
   for (const room of DEFAULT_ROOM_CONTENT) assert.equal(roomContentSchema.safeParse(draftOf(room)).success, true)
   assert.deepEqual(DEFAULT_ROOM_CONTENT.map(room => room.id), ['1', '2'])
   assert.equal(resolveRoomContent('2', undefined).name, DEFAULT_ROOM_CONTENT[1].name)
+})
+
+test('ordinary spaces survive typing, pasted separators normalize, and save trims only at submission', async () => {
+  let value = ''
+  for (const char of 'Suite Acies ') value = roomNameInput(value + char)
+  assert.equal(value, 'Suite Acies ')
+  assert.equal(roomNameInput('Suite\u00a0\u202f'), 'Suite  ')
+  const room = current(), { state, deps } = harness()
+  await saveRoomContent(room, { ...draftOf(room), name: '  Suite\u00a0\u202fcon\u200bterrazzo  privato ' }, [], deps)
+  assert.equal(state.committed[0].room.name, 'Suite con terrazzo privato')
+  assert.equal(state.committed[0].room.id, '1')
+  await assert.rejects(saveRoomContent(room, { ...draftOf(room), name: ' \u00a0\u200b ' }, [], deps), RoomContentError)
+})
+
+test('fallback, Firestore and old booking labels resolve to the same suite without changing Smoobu IDs', () => {
+  const cases = [
+    ['1', 'Suite Acies con Balcone Vista Mare', 'Suite Acies con Balcone', '3076136'],
+    ['2', 'Suite Aquarum con Jacuzzi e Sauna Private', 'Suite Acquaroom con Idromassaggio', '3075296'],
+  ]
+  for (const [id, name, old, apartment] of cases) {
+    const room = resolveRoomContent(id, undefined)
+    assert.equal(room.name, name)
+    assert.equal(getRoomName(id), name)
+    assert.equal(convertLocalIdToSmoobuApartmentId(id), apartment)
+    for (const label of [old, name.replaceAll(' ', '\u00a0'), name.replaceAll(' ', '')]) {
+      const restored = resolveRoomContent(id, { ...draftOf(room), name: label, revision: 3 })
+      assert.equal(restored.name, name)
+      assert.equal(restored.revision, 3)
+      assert.equal(getRoomIdByName(label), id)
+      assert.equal(resolveToLocalRoomId(label), id)
+      assert.match(getBookingCover(label).alt, id === '1' ? /Acies/ : /Aquarum/)
+    }
+  }
+  assert.equal(resolveToLocalRoomId('Acquaroom'), '2')
+  assert.equal(normalizeRoomName('Suite Acies con terrazzo'), 'Suite Acies con terrazzo')
+})
+
+test('only original image captions are upgraded and custom descriptions and photo order survive', () => {
+  const room = current()
+  const photos = [
+    { src: '/camera/camera5.jpg', alt: 'Polignano di notte' },
+    { src: '/camera/camera6.jpg', alt: 'Terrazzo di sera' },
+    { src: 'https://test.invalid/upload.jpg', alt: 'Camera con vista' },
+    { src: 'https://test.invalid/next.jpg', alt: '' },
+  ]
+  const restored = resolveRoomContent('1', { ...draftOf(room), description: 'Descrizione personalizzata', photos })
+  assert.equal(restored.description, 'Descrizione personalizzata')
+  assert.deepEqual(restored.photos.map(photo => photo.src), photos.map(photo => photo.src))
+  assert.match(restored.photos[0].alt, /divano verde/)
+  assert.deepEqual(restored.photos.slice(1), photos.slice(1))
+  assert.match(withRoomContent(restored).photos[3].alt, /Acies/)
+  assert.equal(restored.photos[3].alt, '')
+})
+
+test('public photo optimization preserves stored originals and custom uploads', () => {
+  const path = require('node:path')
+  const { photos } = require('../lib/property-photos.ts')
+  for (const src of Object.values(photos)) {
+    const bytes = fs.readFileSync(path.join(__dirname, '../public', src))
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+  }
+  for (const original of DEFAULT_ROOM_CONTENT) {
+    const room = structuredClone(original)
+    room.photos.push({ src: 'https://test.invalid/upload.jpg', alt: 'Balcone' })
+    const before = structuredClone(room)
+    const view = withRoomContent(room)
+    assert.equal(view.images[0], room.id === '1' ? photos.acies : photos.aquarum)
+    assert.deepEqual(view.images, view.photos.map(photo => photo.src))
+    assert.deepEqual(view.photos.at(-1), before.photos.at(-1))
+    assert.deepEqual(room, before)
+  }
 })
 
 test('publishes changed text and ordered gallery together; omitted photos are not physically deleted', async () => {

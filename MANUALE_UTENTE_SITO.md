@@ -133,7 +133,7 @@ Vedrai un **calendario interattivo**:
 **Importante:**
 - Le date **grigie** sono già prenotate
 - Le date **verdi** sono disponibili
-- Il check-in è dalle 15:00, check-out entro le 11:00
+- Il check-in è dalle 15:00 alle 24:00, check-out entro le 10:00
 - Minimo 1 notte, massimo 30 giorni
 
 ### Passo 3: Aggiungi Servizi Extra (Opzionale)
@@ -510,7 +510,7 @@ A: Sì, la fattura viene inviata automaticamente via email dopo il check-out.
 ### Check-in e Check-out
 
 **Q: A che ora posso fare il check-in?**
-A: Il check-in è dalle 15:00 alle 20:00. Per arrivi dopo le 20:00, contattaci in anticipo.
+A: Il check-in è dalle 15:00 alle 24:00.
 
 **Q: Posso lasciare i bagagli prima del check-in?**
 A: Sì, offriamo deposito bagagli gratuito.

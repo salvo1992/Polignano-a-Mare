@@ -86,37 +86,37 @@ export function CookieConsent() {
 
   return (
     <>
-      <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-background/95 backdrop-blur-md border-t border-border/50 animate-slide-in-up">
+      <div className="fixed bottom-0 left-0 right-0 z-50 max-h-[85dvh] overflow-y-auto p-3 sm:p-4 bg-background/95 backdrop-blur-md border-t border-border/50 animate-slide-in-up">
         <div className="container mx-auto max-w-6xl">
           <Card className="card-enhanced border-primary/20 bg-gradient-to-r from-background to-primary/5">
-            <CardContent className="p-6">
+            <CardContent className="px-4 py-2 sm:p-6">
               <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4">
                 <div className="flex items-center gap-3 flex-1">
                   <Cookie className="w-8 h-8 text-primary animate-bounce" />
                   <div>
-                    <h3 className="font-cinzel text-lg font-semibold text-primary mb-2">{t("cookieTitle")}</h3>
-                    <p className="text-sm text-muted-foreground">{t("cookieDescription")}</p>
+                    <h3 className="font-cinzel text-lg font-semibold text-primary mb-2">{t("cookieSettings")}</h3>
+                    <p className="text-sm text-muted-foreground">{t("cookiesExplanation")}</p>
                   </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                <div className="flex flex-wrap gap-2 w-full lg:w-auto [&>button]:flex-1">
                   <Button
                     variant="outline"
                     onClick={() => setShowSettings(true)}
                     className="bg-transparent hover:bg-primary/10 border-primary/30"
                   >
                     <Settings className="w-4 h-4 mr-2" />
-                    {t("customize")}
+                    {t("settings")}
                   </Button>
                   <Button variant="outline" onClick={acceptNecessaryOnly} className="bg-transparent hover:bg-muted/50">
-                    {t("onlyNecessary")}
+                    {t("onlyNecessaryButton")}
                   </Button>
                   <Button
                     onClick={acceptAll}
                     className="bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90 shadow-lg"
                   >
                     <Check className="w-4 h-4 mr-2" />
-                    {t("acceptAll")}
+                    {t("acceptAllButton")}
                   </Button>
                 </div>
               </div>
@@ -134,7 +134,7 @@ export function CookieConsent() {
                   <Cookie className="w-6 h-6 text-primary" />
                   <h2 className="text-xl font-cinzel font-bold text-primary">{t("cookieSettings")}</h2>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => setShowSettings(false)} className="hover:bg-muted/50">
+                <Button variant="ghost" size="sm" aria-label={t("close")} onClick={() => setShowSettings(false)} className="hover:bg-muted/50">
                   <X className="w-4 h-4" />
                 </Button>
               </div>
@@ -143,25 +143,25 @@ export function CookieConsent() {
                 <div className="border border-border/50 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">{t("necessaryCookies")}</h3>
-                      <Badge className="bg-green-100 text-green-800 text-xs">{t("alwaysActive")}</Badge>
+                      <h3 className="font-semibold">{t("necessaryCookiesTitle")}</h3>
                     </div>
-                    <div className="w-12 h-6 bg-green-500 rounded-full flex items-center justify-end px-1">
+                    <div aria-hidden="true" className="w-12 h-6 bg-green-500 rounded-full flex items-center justify-end px-1">
                       <div className="w-4 h-4 bg-white rounded-full"></div>
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground">{t("necessaryCookiesDesc")}</p>
+                  <p className="text-sm text-muted-foreground">{t("necessaryCookiesAlwaysActive")}</p>
                 </div>
 
                 <div className="border border-border/50 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">{t("analyticsCookies")}</h3>
+                      <h3 className="font-semibold">{t("analyticsCookiesTitle")}</h3>
                       <Badge variant="outline" className="text-xs">
                         {t("optional")}
                       </Badge>
                     </div>
                     <button
+                      role="switch" aria-checked={preferences.analytics} aria-label={t("analyticsCookiesTitle")}
                       onClick={() => togglePreference("analytics")}
                       className={`w-12 h-6 rounded-full flex items-center transition-all duration-300 ${
                         preferences.analytics ? "bg-primary justify-end" : "bg-gray-300 justify-start"
@@ -170,18 +170,19 @@ export function CookieConsent() {
                       <div className="w-4 h-4 bg-white rounded-full mx-1"></div>
                     </button>
                   </div>
-                  <p className="text-sm text-muted-foreground">{t("analyticsCookiesDesc")}</p>
+                  <p className="text-sm text-muted-foreground">{t("analyticsCookiesHelp")}</p>
                 </div>
 
                 <div className="border border-border/50 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-semibold">{t("marketingCookies")}</h3>
+                      <h3 className="font-semibold">{t("marketingCookiesTitle")}</h3>
                       <Badge variant="outline" className="text-xs">
                         {t("optional")}
                       </Badge>
                     </div>
                     <button
+                      role="switch" aria-checked={preferences.marketing} aria-label={t("marketingCookiesTitle")}
                       onClick={() => togglePreference("marketing")}
                       className={`w-12 h-6 rounded-full flex items-center transition-all duration-300 ${
                         preferences.marketing ? "bg-primary justify-end" : "bg-gray-300 justify-start"
@@ -190,7 +191,7 @@ export function CookieConsent() {
                       <div className="w-4 h-4 bg-white rounded-full mx-1"></div>
                     </button>
                   </div>
-                  <p className="text-sm text-muted-foreground">{t("marketingCookiesDesc")}</p>
+                  <p className="text-sm text-muted-foreground">{t("marketingCookiesAds")}</p>
                 </div>
               </div>
 
@@ -200,13 +201,13 @@ export function CookieConsent() {
                   onClick={acceptNecessaryOnly}
                   className="flex-1 bg-transparent hover:bg-muted/50"
                 >
-                  {t("onlyNecessary")}
+                  {t("onlyNecessaryButton")}
                 </Button>
                 <Button
                   onClick={saveCustomPreferences}
                   className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90"
                 >
-                  {t("savePreferences")}
+                  {t("savePreferencesButton")}
                 </Button>
               </div>
             </CardContent>

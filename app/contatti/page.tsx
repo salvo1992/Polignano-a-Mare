@@ -1,6 +1,7 @@
 "use client"
 import type React from "react"
 import { useState } from "react"
+import Link from "next/link"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
@@ -9,14 +10,10 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Mail, Phone, MapPin, Clock, Heart, Users, Award } from "lucide-react"
+import { PROPERTY } from "@/lib/property"
 
-const CONTACT_INFO = {
-  name: "AL 22 Suite & SPA LUXURY EXPERIENCE",
-  address: "Vico Gelso I n 22",
-  city: "70044 Polignano a Mare (BA), Italia",
-  phone: process.env.NEXT_PUBLIC_PRIVACY_PHONE || "+39 375 701 7689",
-  email: process.env.NEXT_PUBLIC_PRIVACY_EMAIL || "progettocale@gmail.com",
-}
+const city = "70044 Polignano a Mare (BA), Italia"
+const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${PROPERTY.streetAddress}, ${city}`)}`
 
 export default function ContactsPage() {
   const [formData, setFormData] = useState({ name: "", email: "", subject: "", message: "" })
@@ -46,7 +43,7 @@ export default function ContactsPage() {
       <div className="pt-20 pb-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10 animate-fade-in-up">
-            <h1 className="text-4xl md:text-6xl font-cinzel font-bold text-roman-gradient mb-4">Contatti</h1>
+            <h1 className="text-4xl md:text-6xl font-cinzel font-bold text-[#174e60] text-balance dark:text-cyan-100 mb-4">Contatti e come arrivare</h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
               Siamo qui per rendere il tuo soggiorno indimenticabile
             </p>
@@ -58,9 +55,12 @@ export default function ContactsPage() {
                 <MapPin className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
                 <div>
                   <h3 className="font-cinzel font-semibold text-primary mb-2 text-base">Dove Siamo</h3>
-                  <p className="text-sm font-medium">{CONTACT_INFO.name}</p>
-                  <p className="text-sm text-muted-foreground">{CONTACT_INFO.address}</p>
-                  <p className="text-sm text-muted-foreground">{CONTACT_INFO.city}</p>
+                  <p className="text-sm font-medium">{PROPERTY.name}</p>
+                  <p className="text-sm text-muted-foreground">{PROPERTY.streetAddress}</p>
+                  <p className="text-sm text-muted-foreground">{city}</p>
+                  <a className="mt-2 inline-block text-sm underline underline-offset-4" href={mapUrl} target="_blank" rel="noopener noreferrer">
+                    Apri in Google Maps
+                  </a>
                 </div>
               </div>
             </div>
@@ -68,17 +68,14 @@ export default function ContactsPage() {
             <div className="card-invisible p-5">
               <div className="flex items-start gap-3">
                 <Phone className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-cinzel font-semibold text-primary mb-2 text-base">Contatti Diretti</h3>
-                  <div className="space-y-2">
-                    <div>
-                      <p className="text-sm font-medium">{CONTACT_INFO.phone}</p>
-                      <p className="text-xs text-muted-foreground">Disponibile 24/7</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium">{CONTACT_INFO.email}</p>
-                      <p className="text-xs text-muted-foreground">Risposta entro 24h</p>
-                    </div>
+                  <div className="flex flex-col gap-2 text-sm underline underline-offset-4">
+                    <a href={PROPERTY.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                      WhatsApp {PROPERTY.whatsapp}
+                    </a>
+                    <a href={PROPERTY.telephoneUrl}>Cellulare {PROPERTY.telephone}</a>
+                    <a className="break-all" href={`mailto:${PROPERTY.email}`}>{PROPERTY.email}</a>
                   </div>
                 </div>
               </div>
@@ -99,8 +96,12 @@ export default function ContactsPage() {
                       <span className="text-muted-foreground">09:00 - 21:00</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="font-medium">Check-in/out</span>
-                      <span className="text-muted-foreground">24/7</span>
+                      <span className="font-medium">Check-in</span>
+                      <span className="text-muted-foreground">{PROPERTY.checkinWindow}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <span className="font-medium">Check-out</span>
+                      <span className="text-muted-foreground">{PROPERTY.checkoutTime}</span>
                     </div>
                   </div>
                 </div>
@@ -112,8 +113,8 @@ export default function ContactsPage() {
               <p className="text-sm text-muted-foreground mb-3">
                 Il nostro team è a disposizione per organizzare esperienze uniche e personalizzate
               </p>
-              <Button variant="outline" size="sm" className="bg-transparent text-sm">
-                Scopri i Servizi
+              <Button asChild variant="outline" size="sm" className="bg-transparent text-sm">
+                <Link href="/servizi">Scopri i Servizi</Link>
               </Button>
             </div>
           </div>

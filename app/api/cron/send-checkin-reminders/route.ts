@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server"
 import { getAdminDb } from "@/lib/firebase-admin"
+import { PROPERTY } from "@/lib/property"
 import { Resend } from "resend"
 
 const resend = new Resend(process.env.RESEND_API_KEY)
@@ -56,7 +57,7 @@ export async function GET(request: NextRequest) {
                 <p style="font-size: 24px; font-weight: bold; margin: 0;">
                   ${new Date(booking.checkIn).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" })}
                 </p>
-                <p style="margin: 10px 0 0 0; opacity: 0.9;">dalle ore 15:00</p>
+                <p style="margin: 10px 0 0 0; opacity: 0.9;">${PROPERTY.checkinWindow}</p>
               </div>
 
               <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">

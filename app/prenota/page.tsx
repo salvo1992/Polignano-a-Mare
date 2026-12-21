@@ -29,14 +29,10 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { BookingCalendarPicker, type DateRange } from "@/components/booking-calendar-picker"
 import { useLanguage } from "@/components/language-provider"
 import { useDynamicPrice } from "@/hooks/use-dynamic-price"
-import { ROOM_MAPPINGS, getRoomName } from "@/lib/room-mapping"
+import { getRoomName } from "@/lib/room-mapping"
 
 // Room IDs map directly: the select value IS the local room ID ("1" or "2")
 const ROOM_IDS: Record<string, string> = { "1": "1", "2": "2" }
-const ROOM_NAMES: Record<string, string> = {
-  "1": "Suite Acies con Balcone",
-  "2": "Suite Acquaroom con Idromassaggio",
-}
 
 const AVAILABLE_SERVICES = [
   { name: "Massaggio Rilassante - 50 min", price: 80 },
@@ -230,7 +226,7 @@ export default function PrenotaPage() {
       status: "pending",
       origin: "site",
       roomId: ROOM_IDS[formData.roomType],
-      roomName: contentRooms.find(room => room.id === formData.roomType)?.name || ROOM_NAMES[formData.roomType],
+      roomName: contentRooms.find(room => room.id === formData.roomType)?.name || getRoomName(formData.roomType),
     }
 
     try {
@@ -276,7 +272,7 @@ export default function PrenotaPage() {
                 heroVisible ? "animate-fade-in-up opacity-100" : "opacity-0 translate-y-[50px]"
               }`}
             >
-              <h1 className="text-4xl md:text-6xl font-cinzel font-bold text-roman-gradient mb-3 animate-text-shimmer">
+              <h1 className="text-4xl md:text-6xl font-cinzel font-bold text-[#174e60] text-balance dark:text-cyan-100 mb-3">
                 {t("bookingPageTitle") || "Prenota il Tuo Soggiorno"}
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
@@ -515,7 +511,7 @@ export default function PrenotaPage() {
                         <ul className="text-sm text-muted-foreground space-y-1">
                           <li className="flex items-center gap-2">
                             <CalendarIcon className="h-4 w-4 text-primary" />
-                            <span className="font-medium">{t("bookingCheckIn") || "Check-in: 15:00 – 20:00"}</span>
+                            <span className="font-medium">{t("bookingCheckIn")}</span>
                           </li>
                           <li className="flex items-center gap-2">
                             <CalendarIcon className="h-4 w-4 text-primary" />

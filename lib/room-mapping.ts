@@ -1,12 +1,4 @@
-/**
- * Centralized room mapping between the site and Smoobu.
- * 
- * Site rooms:
- *   ID "1" = "Suite Acies con Balcone"      -> Smoobu name: "Acies"
- *   ID "2" = "Suite Acquaroom con Idromassaggio" -> Smoobu name: "Aquarum"
- *
- * All files MUST import from here instead of duplicating mappings.
- */
+import { ROOM_NAMES, normalizeRoomName } from "./room-names"
 
 export interface RoomMapping {
   localId: string
@@ -18,13 +10,13 @@ export interface RoomMapping {
 export const ROOM_MAPPINGS: RoomMapping[] = [
   {
     localId: "1",
-    localName: "Suite Acies con Balcone",
+    localName: ROOM_NAMES["1"],
     smoobuName: "Acies",
     smoobuApartmentId: "3076136",
   },
   {
     localId: "2",
-    localName: "Suite Acquaroom con Idromassaggio",
+    localName: ROOM_NAMES["2"],
     smoobuName: "Aquarum",
     smoobuApartmentId: "3075296",
   },
@@ -40,7 +32,7 @@ export function getRoomName(localId: string): string {
 
 /** Get local room ID from local room name */
 export function getRoomIdByName(name: string): string {
-  const lower = name.toLowerCase()
+  const lower = normalizeRoomName(name).toLowerCase()
   const room = ROOM_MAPPINGS.find(
     (r) => r.localName.toLowerCase() === lower || r.smoobuName.toLowerCase() === lower,
   )
@@ -63,7 +55,7 @@ const smoobuIdToLocalId: Record<string, string> = {}
 /** Call this once after fetching Smoobu apartments to populate the ID mapping */
 export function setSmoobuApartmentIds(apartments: { id: number; name: string }[]): void {
   for (const apt of apartments) {
-    const aptNameLower = apt.name.toLowerCase()
+    const aptNameLower = normalizeRoomName(apt.name).toLowerCase()
     const match = ROOM_MAPPINGS.find((r) => aptNameLower.includes(r.smoobuName.toLowerCase()))
     if (match) {
       smoobuIdToLocalId[apt.id.toString()] = match.localId
@@ -114,7 +106,8 @@ export function resolveToLocalRoomId(identifier: string | undefined): string {
   if (fromSmoobu && ROOM_MAPPINGS.some((r) => r.localId === fromSmoobu)) return fromSmoobu
 
   // 3. Name match (case-insensitive, partial)
-  const lower = identifier.toLowerCase()
+  const lower = normalizeRoomName(identifier).toLowerCase()
+  if (!lower) return ""
   const byName = ROOM_MAPPINGS.find(
     (r) =>
       r.localName.toLowerCase().includes(lower) ||

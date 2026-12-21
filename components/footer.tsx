@@ -4,6 +4,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { MapPin, Phone, Mail, Facebook, Instagram, Clock, Star, MessageCircle } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { PROPERTY } from "@/lib/property"
 
 const TikTokIcon = (props: any) => (
   <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -129,27 +130,28 @@ export function Footer() {
               <div className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 mt-1 text-primary flex-shrink-0" />
                 <div>
-                  <p>Vico Gelso I n 22</p>
+                  <p>{PROPERTY.streetAddress}</p>
                   <p>70044 Polignano a Mare (BA)</p>
                   <p>Puglia, Italia</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-primary" />
-                <a href="tel:+393283287303" className="hover:text-primary transition-colors">
-                  +393283287303
+                <a href={PROPERTY.telephoneUrl} className="hover:text-primary transition-colors">
+                  {PROPERTY.telephone}
                 </a>
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-primary" />
-                <a href="mailto:progettocale@gmail.com" className="hover:text-primary transition-colors">
-                  progettocale@gmail.com
+                <a href={`mailto:${PROPERTY.email}`} className="hover:text-primary transition-colors">
+                  {PROPERTY.email}
                 </a>
               </div>
               <div className="flex items-center gap-3">
                 <Clock className="w-4 h-4 text-primary" />
                 <span>
-                  {t("checkIn")}: 15:00 - {t("checkOut")}: 10:00
+                  {t("checkIn")}: {PROPERTY.checkinWindow}<br />
+                  {t("checkOut")}: {PROPERTY.checkoutTime}
                 </span>
               </div>
             </div>
@@ -206,7 +208,7 @@ export function Footer() {
                 <TikTokIcon className="w-5 h-5" />
               </a>
               <a
-                href="https://wa.me/393757017689"
+                href={PROPERTY.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-background/80 hover:text-primary transition-colors"

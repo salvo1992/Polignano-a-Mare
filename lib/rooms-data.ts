@@ -1,7 +1,9 @@
+import { ROOM_NAMES } from "./room-names"
+
 export const ROOMS = [
   {
     id: "1",
-    name: "Suite Acies con Balcone",
+    name: ROOM_NAMES["1"],
     description: "Suite elegante con balcone privato e vista panoramica",
     images: [
       "/images/room-1.jpg", // camera principale con cementine decorative
@@ -36,7 +38,7 @@ export const ROOMS = [
   },
   {
     id: "2",
-    name: "Suite Acquaroom con Idromassaggio",
+    name: ROOM_NAMES["2"],
     description: "Suite di lusso con vasca idromassaggio privata e arredi eleganti",
     images: [
       "/images/room-2.jpg", // camera con soffitto a volta in pietra

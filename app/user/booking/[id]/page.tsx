@@ -10,6 +10,8 @@ import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
 import { Calendar, Users, Mail, Phone, CreditCard, FileText, ArrowLeft, Copy, Check, XCircle } from "lucide-react"
 import { getBookingById } from "@/lib/firebase"
+import { getBookingCover } from "@/lib/room-content"
+import { normalizeRoomName } from "@/lib/room-names"
 import { useLanguage } from "@/components/language-provider"
 import Image from "next/image"
 import { ServicesRequestCard } from "@/components/services-request-card"
@@ -158,20 +160,6 @@ export default function BookingDetailPage() {
     return normalized.toFixed(2)
   }
 
-  const getRoomImage = (roomName: string) => {
-    if (!roomName) {
-      return "/images/room-1.jpg"
-    }
-    const lowerName = roomName.toLowerCase()
-    if (lowerName.includes("acies") || lowerName.includes("balcone")) {
-      return "/images/room-1.jpg"
-    }
-    if (lowerName.includes("acquaroom") || lowerName.includes("idromassaggio")) {
-      return "/images/room-2.jpg"
-    }
-    return "/images/room-1.jpg"
-  }
-
   const CONTACT_PHONE = "+39 375 701 7689"
   const CONTACT_EMAIL = "info@AL22Suite&SPALUXURYEXPERIENCE.it"
 
@@ -243,8 +231,7 @@ export default function BookingDetailPage() {
                 <CardContent className="p-0">
                   <div className="relative h-64 w-full">
                     <Image
-                      src={getRoomImage(booking.roomName) || "/placeholder.svg"}
-                      alt={booking.roomName}
+                      {...getBookingCover(booking.roomName)}
                       fill
                       className={`object-cover rounded-t-lg ${isCancelled ? "grayscale" : ""}`}
                     />
@@ -258,7 +245,7 @@ export default function BookingDetailPage() {
                     )}
                   </div>
                   <div className="p-6">
-                    <h1 className="text-3xl font-cinzel font-bold text-roman-gradient mb-2">{booking.roomName}</h1>
+                    <h1 className="text-3xl font-cinzel font-bold text-roman-gradient mb-2">{normalizeRoomName(booking.roomName ?? "")}</h1>
                     <p className="text-muted-foreground mb-4">AL 22 Suite & Spa - Polignano a Mare</p>
                     <div className="flex items-center gap-2 text-sm">
                       <Users className="h-4 w-4 text-primary" />

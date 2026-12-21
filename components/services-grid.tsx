@@ -5,6 +5,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Clock, Users, Phone, Sparkles, Wine, Ship, Car, Heart, HandMetal } from "lucide-react"
+import { PROPERTY } from "@/lib/property"
 import { useStaggeredAnimation } from "@/hooks/use-scroll-animation"
 
 const services = [
@@ -14,7 +15,8 @@ const services = [
     name: "Massaggio Rilassante",
     description:
       "Un trattamento rilassante di 50 minuti con oli essenziali e tecniche professionali per rigenerare corpo e mente durante il vostro soggiorno a Polignano a Mare.",
-    image: "/images/servizi-massaggio.jpg",
+    image: "/images/servizi-massaggio.webp",
+    alt: "Massaggio alla schiena a lume di candela",
     duration: "50 min",
     price: "80",
     priceLabel: "a persona",
@@ -32,7 +34,8 @@ const services = [
     name: "Cena Romantica",
     description:
       "Cena romantica presso Villa degli Aranci con un menu completo: antipasti, primo, secondo e dolce. Bevande escluse. Un'esperienza gastronomica unica per due.",
-    image: "/images/servizi-cena-romantica.jpg",
+    image: "/images/servizi-cena-romantica.webp",
+    alt: "Tavola per due sulla terrazza al tramonto",
     duration: "2 ore",
     price: "120",
     priceLabel: "a coppia",
@@ -52,7 +55,8 @@ const services = [
     name: "Tour in Barca a Polignano",
     description:
       "Scopri le grotte e la costa mozzafiato di Polignano a Mare dal mare. Tour di 1 ora e 30 minuti o 2 ore lungo le scogliere, con possibilita' di tour esclusivo privato.",
-    image: "/images/servizi-tour-barca.jpg",
+    image: "/images/servizi-tour-barca.webp",
+    alt: "Barca lungo le falesie di Polignano a Mare",
     duration: "1.30h / 2h",
     price: "40",
     priceLabel: "a persona",
@@ -70,7 +74,8 @@ const services = [
     name: "Trasferimenti Aeroporto",
     description:
       "Servizio di trasferimento privato dall'aeroporto di Bari o Brindisi direttamente a Polignano a Mare. Comodi, puntuali e senza stress. Disponibili anche trasferimenti personalizzati.",
-    image: "/images/servizi-trasferimenti.jpg",
+    image: "/images/servizi-trasferimenti.webp",
+    alt: "Autista in attesa di una viaggiatrice davanti al terminal",
     duration: "1 - 1.5 ore",
     price: "130",
     priceLabel: "per 2 persone",
@@ -88,7 +93,8 @@ const services = [
     name: "Bottiglia in Camera",
     description:
       "Fai trovare una bottiglia di bollicine in camera per una sorpresa speciale. Scegli tra Berlucchi 61 Pas Dose, Rose' o Champagne per celebrare ogni momento.",
-    image: "/images/servizi-bottiglia-camera.jpg",
+    image: "/images/servizi-bottiglia-camera.webp",
+    alt: "Bottiglia di spumante e calici su un vassoio con petali di rosa",
     duration: "Da prenotare",
     price: "70",
     priceLabel: "da",
@@ -106,7 +112,8 @@ const services = [
     name: "Richieste Speciali",
     description:
       "Organizziamo per voi compleanni, anniversari, proposte di matrimonio e qualsiasi evento speciale. Contattateci per info e costi personalizzati.",
-    image: "/images/servizi-richieste-speciali.jpg",
+    image: "/images/servizi-richieste-speciali.webp",
+    alt: "Arco di fiori e candele su una terrazza affacciata sul mare",
     duration: "Su misura",
     price: "Su richiesta",
     priceLabel: "",
@@ -169,7 +176,7 @@ export function ServicesGrid() {
                 <div className="relative overflow-hidden h-56">
                   <Image
                     src={service.image}
-                    alt={service.name}
+                    alt={service.alt}
                     width={600}
                     height={400}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
@@ -240,7 +247,7 @@ export function ServicesGrid() {
                     asChild
                   >
                     <a
-                      href={`https://wa.me/393757017689?text=Ciao! Vorrei prenotare il servizio: ${encodeURIComponent(service.name)}`}
+                      href={`${PROPERTY.whatsappUrl}?text=${encodeURIComponent("Ciao! Vorrei prenotare il servizio " + service.name)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

@@ -8,6 +8,7 @@ import { Users, UserCheck, UserX, Calendar, Mail, Phone, Home } from 'lucide-rea
 import { db } from "@/lib/firebase"
 import { collection, query, onSnapshot, orderBy } from "firebase/firestore"
 import type { Booking } from "@/lib/booking-utils"
+import { normalizeRoomName } from "@/lib/room-names"
 
 export function GuestsTracking() {
   const [bookings, setBookings] = useState<Booking[]>([])
@@ -118,7 +119,7 @@ export function GuestsTracking() {
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">
               <Home className="w-4 h-4" />
-              <span className="truncate">{booking.roomName}</span>
+              <span className="truncate">{normalizeRoomName(booking.roomName ?? "")}</span>
             </div>
             <div className="flex items-center gap-2 text-muted-foreground">
               <Calendar className="w-4 h-4" />

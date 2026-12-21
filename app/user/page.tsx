@@ -19,6 +19,8 @@ import { useLanguage } from "@/components/language-provider"
 import Image from "next/image"
 import { toast } from "sonner"
 import { UserServicesRequests } from "@/components/user-services-requests"
+import { getBookingCover } from "@/lib/room-content"
+import { normalizeRoomName } from "@/lib/room-names"
 
 interface Booking {
   id: string
@@ -163,6 +165,7 @@ function UserInner() {
           console.log("[v0] Please check if bookings exist in Firestore with matching userId or email")
         }
 
+        all = all.map(booking => ({ ...booking, roomName: normalizeRoomName(booking.roomName ?? "") }))
         all.sort((a, b) => b.checkIn.localeCompare(a.checkIn))
 
         const today = new Date().toISOString().split("T")[0]
@@ -212,21 +215,6 @@ function UserInner() {
   const formatPrice = (amount: number) => {
     const normalized = normalizePrice(amount)
     return normalized.toFixed(2)
-  }
-
-  const getRoomImage = (roomName: string) => {
-    if (!roomName) {
-      return "/images/room-1.jpg"
-    }
-
-    const lowerName = roomName.toLowerCase()
-    if (lowerName.includes("acies") || lowerName.includes("balcone")) {
-      return "/images/room-1.jpg"
-    }
-    if (lowerName.includes("acquaroom") || lowerName.includes("idromassaggio")) {
-      return "/images/room-2.jpg"
-    }
-    return "/images/room-1.jpg"
   }
 
   const handleSaveProfile = async () => {
@@ -516,8 +504,7 @@ function UserInner() {
                             <div className="grid md:grid-cols-[200px_1fr] gap-4">
                               <div className="relative h-48 md:h-full">
                                 <Image
-                                  src={getRoomImage(b.roomName) || "/placeholder.svg"}
-                                  alt={b.roomName}
+                                  {...getBookingCover(b.roomName)}
                                   fill
                                   className="object-cover"
                                 />
@@ -570,8 +557,7 @@ function UserInner() {
                             <div className="grid md:grid-cols-[200px_1fr] gap-4">
                               <div className="relative h-48 md:h-full">
                                 <Image
-                                  src={getRoomImage(b.roomName) || "/placeholder.svg"}
-                                  alt={b.roomName}
+                                  {...getBookingCover(b.roomName)}
                                   fill
                                   className="object-cover grayscale"
                                 />
@@ -624,8 +610,7 @@ function UserInner() {
                             <div className="grid md:grid-cols-[200px_1fr] gap-4">
                               <div className="relative h-48 md:h-full">
                                 <Image
-                                  src={getRoomImage(b.roomName) || "/placeholder.svg"}
-                                  alt={b.roomName}
+                                  {...getBookingCover(b.roomName)}
                                   fill
                                   className="object-cover grayscale"
                                 />

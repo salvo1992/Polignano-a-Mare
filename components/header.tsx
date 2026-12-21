@@ -100,6 +100,8 @@ export function Header() {
                 variant="ghost"
                 size="sm"
                 className="relative group hover:bg-primary/10 transition-all duration-300 flex-shrink-0"
+                aria-label={isMenuOpen ? t("close") : "Menu"}
+                aria-expanded={isMenuOpen}
                 onClick={() => setIsMenuOpen(!isMenuOpen)}
               >
                 <div className="relative w-6 h-6 flex items-center justify-center">

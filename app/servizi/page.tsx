@@ -34,7 +34,7 @@ export default function ServiziPage() {
           <div
             className={`text-center max-w-5xl mx-auto transition-all duration-1000 ${heroVisible ? "animate-fade-in-up" : "opacity-0 translate-y-10"}`}
           >
-            <h1 className="font-roman text-5xl md:text-7xl font-bold text-roman-gradient mb-8 animate-shimmer">
+            <h1 className="font-roman text-4xl md:text-6xl font-bold text-[#174e60] text-balance dark:text-cyan-100 mb-8">
               {t("servicesPageTitle")}
             </h1>
             <p className="text-2xl md:text-3xl text-muted-foreground text-balance mb-8 font-light">

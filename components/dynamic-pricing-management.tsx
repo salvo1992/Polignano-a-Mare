@@ -74,7 +74,7 @@ type RoomBasePrice = {
 // Short display names for the calendar grid
 const SHORT_NAMES: Record<string, string> = {
   "1": "Acies",
-  "2": "Acquaroom",
+  "2": "Aquarum",
 }
 
 const SEASON_COLORS: Record<SeasonType, { bg: string; text: string; dot: string }> = {

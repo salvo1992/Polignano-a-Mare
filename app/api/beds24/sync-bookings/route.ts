@@ -255,8 +255,8 @@ function parseDate(dateString: string | undefined): string | null {
 
 function convertBeds24RoomIdToLocal(beds24RoomId: string): string {
   const roomIdMap: Record<string, string> = {
-    "621530": "2", // Suite Acies con Balcone (Deluxe)
-    "621531": "3", // Suite Acquaroom con Idromassaggio (Suite)
+    "621530": "2", // Acies (Deluxe)
+    "621531": "3", // Aquarum (Suite)
   }
   return roomIdMap[beds24RoomId] || beds24RoomId
 }

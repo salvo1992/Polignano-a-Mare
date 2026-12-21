@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { useLanguage } from "@/components/language-provider"
 import { loginWithEmail } from "@/lib/firebase"
+import { normalizeRoomName } from "@/lib/room-names"
 import { Loader2, CheckCircle2, Mail, Copy, Check, Eye, EyeOff, LogIn } from 'lucide-react'
 import { useAuth } from "@/components/auth-provider"
 import { useToast } from "@/hooks/use-toast"
@@ -196,7 +197,7 @@ export default function CheckoutSuccess() {
                 </div>
                 <div>
                   <div className="text-xs text-muted-foreground">{t("room")}</div>
-                  <div className="text-sm font-medium">{booking.roomName}</div>
+                  <div className="text-sm font-medium">{normalizeRoomName(booking.roomName ?? "")}</div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>

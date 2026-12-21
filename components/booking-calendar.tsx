@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { db } from "@/lib/firebase"
 import { collection, query, where, onSnapshot } from "firebase/firestore"
 import type { Booking } from "@/lib/booking-utils"
+import { normalizeRoomName } from "@/lib/room-names"
 
 interface BookingCalendarProps {
   roomId?: string
@@ -315,7 +316,7 @@ export function BookingCalendar({ roomId }: BookingCalendarProps) {
                         {booking.guestFirst} {booking.guestLast}
                       </p>
                       <p className="text-xs sm:text-sm text-muted-foreground truncate">
-                        {booking.roomName} • {formatDate(booking.checkIn)} → {formatDate(booking.checkOut)}
+                        {normalizeRoomName(booking.roomName ?? "")} • {formatDate(booking.checkIn)} → {formatDate(booking.checkOut)}
                       </p>
                       <p className="text-xs text-muted-foreground mt-1">
                         {booking.guests} ospiti • €{booking.total}

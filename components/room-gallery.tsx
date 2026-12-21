@@ -85,7 +85,7 @@ export function RoomGallery({ roomId }: RoomGalleryProps) {
           {roomImages.map((image, index) => (
             <button
               key={index}
-              aria-label={`Mostra foto ${index + 1}`}
+              aria-label={`Mostra foto ${index + 1} – ${room.photos[index].alt}`}
               onClick={() => setCurrentImage(index)}
               className={`relative flex-shrink-0 w-20 h-16 rounded-lg overflow-hidden border-2 transition-all ${
                 index === currentImage
@@ -93,7 +93,7 @@ export function RoomGallery({ roomId }: RoomGalleryProps) {
                   : "border-transparent hover:border-primary/50"
               }`}
             >
-              <Image src={image || "/placeholder.svg"} alt={`Thumbnail ${index + 1}`} fill className="object-cover" />
+              <Image src={image || "/placeholder.svg"} alt={room.photos[index].alt} fill className="object-cover" />
             </button>
           ))}
         </div>

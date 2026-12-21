@@ -2,37 +2,32 @@
 
 import { MessageCircle } from "lucide-react"
 import { useLanguage } from "./language-provider"
-import { useState } from "react"
+import { PROPERTY } from "@/lib/property"
+
+const labels = {
+  it: ["Contattaci su WhatsApp", "Ciao! Vorrei informazioni su AL 22 Suite & Spa."],
+  en: ["Contact us on WhatsApp", "Hello! I’d like information about AL 22 Suite & Spa."],
+  fr: ["Contactez-nous sur WhatsApp", "Bonjour, je souhaite des informations sur AL 22 Suite & Spa."],
+  es: ["Contáctanos por WhatsApp", "¡Hola! Me gustaría recibir información sobre AL 22 Suite & Spa."],
+  de: ["Kontakt über WhatsApp", "Hallo! Ich hätte gerne Informationen zu AL 22 Suite & Spa."],
+}
 
 export function WhatsAppButton() {
-  const { t } = useLanguage()
-  const [isHovered, setIsHovered] = useState(false)
-
-  const whatsappNumber = "393757017689"
-  const message = encodeURIComponent(t("whatsappMessage", "Ciao! Vorrei informazioni su AL 22 Suite & SPA"))
-
-  const handleClick = () => {
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, "_blank")
-  }
+  const { language } = useLanguage()
+  const [label, message] = labels[language]
 
   return (
-    <button
-      onClick={handleClick}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      className="fixed bottom-24 right-6 z-40 flex items-center gap-3 rounded-full bg-[#25D366] text-white shadow-lg transition-all hover:shadow-xl md:bottom-8 md:right-8 group"
-      aria-label="Contattaci su WhatsApp"
+    <a
+      href={`${PROPERTY.whatsappUrl}?text=${encodeURIComponent(message)}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="fixed bottom-24 right-4 z-40 flex items-center rounded-full bg-[#138747] p-3 text-white shadow-lg transition-shadow hover:shadow-xl md:bottom-8 md:right-8 group"
+      aria-label={label}
     >
-      <div className="flex items-center gap-3 px-4 py-3">
-        <MessageCircle className="w-6 h-6 md:w-7 md:h-7 flex-shrink-0" />
-        <span
-          className={`whitespace-nowrap font-medium text-sm overflow-hidden transition-all duration-300 ${
-            isHovered ? "max-w-[200px] opacity-100" : "max-w-0 opacity-0"
-          }`}
-        >
-          Chatta con noi
-        </span>
-      </div>
-    </button>
+      <MessageCircle aria-hidden="true" className="size-6 md:size-7" />
+      <span className="hidden max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium transition-all duration-300 md:block md:group-hover:max-w-xs md:group-hover:pl-2 md:group-focus-visible:max-w-xs md:group-focus-visible:pl-2">
+        {label}
+      </span>
+    </a>
   )
 }

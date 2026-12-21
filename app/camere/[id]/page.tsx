@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation"
 import { isRoomId } from "@/lib/room-content"
+import { pageMetadata } from "@/lib/seo"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { RoomDetails } from "@/components/room-details"
@@ -11,6 +12,11 @@ interface RoomPageProps {
   params: {
     id: string
   }
+}
+
+export function generateMetadata({ params }: RoomPageProps) {
+  if (!isRoomId(params.id)) notFound()
+  return pageMetadata(`/camere/${params.id}`)
 }
 
 export default function RoomPage({ params }: RoomPageProps) {

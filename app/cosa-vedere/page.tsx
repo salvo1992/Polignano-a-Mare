@@ -1,5 +1,6 @@
 "use client"
 
+import { PROPERTY } from "@/lib/property"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { useLanguage } from "@/components/language-provider"
@@ -11,6 +12,7 @@ import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 // All translations inline for the 5 languages
 const t_cosa: Record<string, Record<string, string>> = {
   it: {
+    tourPhoto: "Barche in mare sotto le scogliere di Polignano a Mare",
     pageTitle: "Cosa Vedere",
     pageSubtitle: "Scopri le meraviglie di Polignano a Mare e dintorni",
     pageDescription: "Una guida alle bellezze che circondano la nostra struttura: dal fascino del centro storico ai borghi della Costa dei Trulli.",
@@ -58,6 +60,7 @@ const t_cosa: Record<string, Record<string, string>> = {
     cisterninoTransport: "Auto / Taxi",
   },
   en: {
+    tourPhoto: "Boats below the cliffs of Polignano a Mare",
     pageTitle: "What to See",
     pageSubtitle: "Discover the wonders of Polignano a Mare and surroundings",
     pageDescription: "A guide to the beauties surrounding our property: from the charm of the old town to the villages of the Costa dei Trulli.",
@@ -105,6 +108,7 @@ const t_cosa: Record<string, Record<string, string>> = {
     cisterninoTransport: "Car / Taxi",
   },
   fr: {
+    tourPhoto: "Bateaux au pied des falaises de Polignano a Mare",
     pageTitle: "Que Voir",
     pageSubtitle: "Decouvrez les merveilles de Polignano a Mare et ses environs",
     pageDescription: "Un guide des beautes entourant notre etablissement : du charme de la vieille ville aux villages de la Costa dei Trulli.",
@@ -152,6 +156,7 @@ const t_cosa: Record<string, Record<string, string>> = {
     cisterninoTransport: "Voiture / Taxi",
   },
   es: {
+    tourPhoto: "Barcos al pie de los acantilados de Polignano a Mare",
     pageTitle: "Que Ver",
     pageSubtitle: "Descubre las maravillas de Polignano a Mare y alrededores",
     pageDescription: "Una guia de las bellezas que rodean nuestra estructura: desde el encanto del casco antiguo hasta los pueblos de la Costa dei Trulli.",
@@ -199,6 +204,7 @@ const t_cosa: Record<string, Record<string, string>> = {
     cisterninoTransport: "Coche / Taxi",
   },
   de: {
+    tourPhoto: "Boote vor den Klippen von Polignano a Mare",
     pageTitle: "Sehenswurdigkeiten",
     pageSubtitle: "Entdecken Sie die Wunder von Polignano a Mare und Umgebung",
     pageDescription: "Ein Fuhrer zu den Schonheiten rund um unsere Unterkunft: vom Charme der Altstadt bis zu den Dorfern der Costa dei Trulli.",
@@ -257,12 +263,12 @@ const polignanoPlaces = [
 ]
 
 const costaDeiTrulli = [
-  { key: "alberobello", nameKey: "alberobello", descKey: "alberobelloDesc", transportKey: "alberobelloTransport", image: "/images/cosa-vedere/alberobello.jpg", icon: Car },
-  { key: "conversano", nameKey: "conversano", descKey: "conversanoDesc", transportKey: "conversanoTransport", image: "/images/cosa-vedere/conversano.jpg", icon: Bus },
-  { key: "ostuni", nameKey: "ostuni", descKey: "ostuniDesc", transportKey: "ostuniTransport", image: "/images/cosa-vedere/ostuni.jpg", icon: Train },
-  { key: "monopoli", nameKey: "monopoli", descKey: "monopoliDesc", transportKey: "monopoliTransport", image: "/images/cosa-vedere/monopoli.jpg", icon: Train },
-  { key: "castellana", nameKey: "castellana", descKey: "castellanaDesc", transportKey: "castellanaTransport", image: "/images/cosa-vedere/castellana-grotte.jpg", icon: Bus },
-  { key: "cisternino", nameKey: "cisternino", descKey: "cisterninoDesc", transportKey: "cisterninoTransport", image: "/images/cosa-vedere/cisternino.jpg", icon: Car },
+  { key: "alberobello", nameKey: "alberobello", descKey: "alberobelloDesc", transportKey: "alberobelloTransport", image: "/images/cosa-vedere/alberobello.webp", icon: Car },
+  { key: "conversano", nameKey: "conversano", descKey: "conversanoDesc", transportKey: "conversanoTransport", image: "/images/cosa-vedere/conversano.webp", icon: Bus },
+  { key: "ostuni", nameKey: "ostuni", descKey: "ostuniDesc", transportKey: "ostuniTransport", image: "/images/cosa-vedere/ostuni.webp", icon: Train },
+  { key: "monopoli", nameKey: "monopoli", descKey: "monopoliDesc", transportKey: "monopoliTransport", image: "/images/cosa-vedere/monopoli.webp", icon: Train },
+  { key: "castellana", nameKey: "castellana", descKey: "castellanaDesc", transportKey: "castellanaTransport", image: "/images/cosa-vedere/castellana-grotte.webp", icon: Bus },
+  { key: "cisternino", nameKey: "cisternino", descKey: "cisterninoDesc", transportKey: "cisterninoTransport", image: "/images/cosa-vedere/cisternino.webp", icon: Car },
 ]
 
 function PlaceCard({ name, description, image, reverse = false }: { name: string; description: string; image: string; reverse?: boolean }) {
@@ -343,7 +349,7 @@ export default function CosaVederePage() {
             <div className="flex items-center justify-center gap-3 mb-6">
               <Compass className="w-8 h-8 text-primary animate-pulse" />
             </div>
-            <h1 className="font-cinzel text-5xl md:text-7xl font-bold text-roman-gradient mb-8 animate-shimmer">
+            <h1 className="font-cinzel text-4xl md:text-6xl font-bold text-[#174e60] text-balance dark:text-cyan-100 mb-8">
               {texts.pageTitle}
             </h1>
             <p className="text-2xl md:text-3xl text-muted-foreground text-balance mb-8 font-light">
@@ -387,8 +393,8 @@ export default function CosaVederePage() {
             {/* Tour hero image */}
             <div className="relative w-full aspect-[21/9] rounded-2xl overflow-hidden shadow-xl mb-12">
               <Image
-                src="/images/cosa-vedere/boat-tour.jpg"
-                alt="Boat Tour Polignano a Mare"
+                src="/images/cosa-vedere/boat-tour.webp"
+                alt={texts.tourPhoto}
                 fill
                 className="object-cover"
                 sizes="100vw"
@@ -430,7 +436,7 @@ export default function CosaVederePage() {
             {/* Book CTA */}
             <div className="text-center mt-10">
               <Link
-                href="https://wa.me/393757017689?text=Ciao!%20Vorrei%20prenotare%20un%20tour%20in%20barca"
+                href={`${PROPERTY.whatsappUrl}?text=Ciao!%20Vorrei%20prenotare%20un%20tour%20in%20barca`}
                 target="_blank"
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-primary to-accent text-primary-foreground font-cinzel font-bold px-8 py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >

@@ -5,15 +5,18 @@ import { RoomsPreview } from "@/components/rooms-preview"
 import { StorySection } from "@/components/story-section"
 import ReviewsSection from "@/components/ReviewsSection"
 import { Footer } from "@/components/footer"
-  import { VideoCarousel } from "@/components/video-carousel"
+import { LodgingJsonLd } from "@/components/lodging-json-ld"
+import { pageMetadata } from "@/lib/seo"
+
+export const metadata = pageMetadata("/")
 
 export default function HomePage() {
   return (
     <main className="min-h-screen">
+      <LodgingJsonLd />
       <Header />
       <HeroSection />
       <StorySection />
-      {/* <VideoCarousel /> */}
       <ServicesSection />
       <RoomsPreview />
       <ReviewsSection className="mb-16" />

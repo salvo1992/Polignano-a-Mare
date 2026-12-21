@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { MAX_ROOM_PHOTOS, MAX_PHOTO_BYTES, MAX_UPLOAD_BYTES, roomDraftSchema, type RoomContent } from "@/lib/room-content"
+import { roomNameInput } from "@/lib/room-names"
 
 type EditorPhoto = { key: string; src: string; alt: string; file?: File }
 export type SaveRoom = (id: string, form: FormData) => Promise<RoomContent>
@@ -111,7 +112,17 @@ export function RoomContentEditor({ room, saveRoom, onSaved, onClose }: {
         <fieldset disabled={busy || preparing} className="space-y-6 disabled:opacity-70">
           <section className="space-y-4" aria-labelledby="room-texts-title">
             <h3 id="room-texts-title" className="text-lg font-semibold">Testi e caratteristiche</h3>
-            <div className="space-y-2"><Label htmlFor="room-name">Nome camera</Label><Input id="room-name" value={fields.name} maxLength={120} required onChange={e => update("name", e.target.value)} /></div>
+            <div className="space-y-2">
+              <Label htmlFor="room-name">Nome camera</Label>
+              <Input
+                id="room-name"
+                value={fields.name}
+                maxLength={120}
+                required
+                onKeyDown={event => { if (event.key === " ") event.stopPropagation() }}
+                onChange={event => update("name", roomNameInput(event.currentTarget.value))}
+              />
+            </div>
             <div className="space-y-2"><Label htmlFor="room-description">Descrizione breve</Label><Textarea id="room-description" value={fields.description} maxLength={1200} required rows={3} onChange={e => update("description", e.target.value)} /><p className="text-sm text-muted-foreground">Visibile nella home e nell’elenco camere.</p></div>
             <div className="space-y-2"><Label htmlFor="room-long-description">Descrizione completa</Label><Textarea id="room-long-description" value={fields.longDescription} maxLength={10000} rows={5} onChange={e => update("longDescription", e.target.value)} /></div>
             <div className="grid grid-cols-3 gap-3">{([['beds', 'Letti', 10], ['bathrooms', 'Bagni', 10], ['size', 'Superficie (m²)', 1000]] as const).map(([key,label,max]) =>

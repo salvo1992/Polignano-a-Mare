@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Users, Bed, Bath, Mountain, Star, Check, MapPin, Clock } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { PROPERTY } from "@/lib/property"
 
 interface RoomDetailsProps {
   roomId: string
@@ -19,8 +20,8 @@ export function RoomDetails({ roomId }: RoomDetailsProps) {
   const amenities = room.amenities.map(name => ({ icon: Check, name }))
 
   const policies = {
-    checkIn: "15:00 - 22:00",
-    checkOut: "10:00",
+    checkIn: PROPERTY.checkinWindow,
+    checkOut: PROPERTY.checkoutTime,
     cancellation: t("policyCancellation"),
     smoking: t("policyNoSmoking"),
     pets: t("policyNoPets"),

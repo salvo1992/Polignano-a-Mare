@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { getAllRooms, updateRoomPrice, type RoomData } from "@/lib/firebase"
+import { normalizeRoomName } from "@/lib/room-names"
 import { useToast } from "@/hooks/use-toast"
 
 export function PriceManagement() {
@@ -73,7 +74,7 @@ export function PriceManagement() {
       {rooms.map((room) => (
         <Card key={room.id}>
           <CardHeader>
-            <CardTitle>{room.name}</CardTitle>
+            <CardTitle>{normalizeRoomName(room.name ?? "")}</CardTitle>
             <CardDescription>{room.description}</CardDescription>
           </CardHeader>
           <CardContent>

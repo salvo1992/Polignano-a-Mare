@@ -28,6 +28,7 @@ import { ExtraServicesRequestsAdmin } from "@/components/extra-services-requests
 import type { Booking, Room } from "@/lib/booking-utils"
 import { useRoomStatuses } from "@/hooks/use-room-statuses"
 import { useRoomPrices } from "@/hooks/use-room-prices"
+import { normalizeRoomName } from "@/lib/room-names"
 
 interface BnBSettings {
   checkInTime: string
@@ -83,7 +84,10 @@ function AdminInner() {
       const qb = query(collection(db, "bookings"), orderBy("checkIn", "asc"))
       unsubB = onSnapshot(
         qb,
-        (snap) => setBookings(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as any)),
+        (snap) => setBookings(snap.docs.map(d => {
+          const booking = { id: d.id, ...d.data() } as Booking
+          return { ...booking, roomName: normalizeRoomName(booking.roomName ?? "") }
+        })),
         (error) => {
           console.error("[v0] Error fetching bookings:", error)
         },
@@ -91,7 +95,10 @@ function AdminInner() {
 
       unsubR = onSnapshot(
         collection(db, "rooms"),
-        (snap) => setRooms(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as any)),
+        (snap) => setRooms(snap.docs.map(d => {
+          const room = { id: d.id, ...d.data() } as Room
+          return { ...room, name: normalizeRoomName(room.name ?? "") }
+        })),
         (error) => {
           console.error("[v0] Error fetching rooms:", error)
         },

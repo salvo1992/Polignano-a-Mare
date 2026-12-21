@@ -107,7 +107,7 @@ export default function CamerePage() {
             >
               <div className="flex items-center justify-center gap-3 mb-4">
                 <Sparkles className="w-8 h-8 text-primary animate-pulse" />
-                <h1 className="font-cinzel text-4xl md:text-6xl font-bold text-roman-gradient animate-text-shimmer">
+                <h1 className="font-cinzel text-4xl md:text-6xl font-bold text-[#174e60] text-balance dark:text-cyan-100">
                   {t("roomsPageTitle")}
                 </h1>
                 <Sparkles className="w-8 h-8 text-accent animate-pulse" style={{ animationDelay: "0.5s" }} />
@@ -137,7 +137,7 @@ export default function CamerePage() {
                   <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full flex items-center justify-center group-hover:shadow-lg transition-shadow">
                     <Car className="w-6 h-6 text-primary" />
                   </div>
-                  <span className="text-sm font-medium">{t("parking")}</span>
+                  <span className="text-sm font-medium text-balance">{t("parking")}</span>
                 </div>
                 <div className="flex flex-col items-center gap-2 group hover:scale-110 transition-transform duration-300">
                   <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full flex items-center justify-center group-hover:shadow-lg transition-shadow">
@@ -310,6 +310,7 @@ export default function CamerePage() {
               variant="secondary"
               size="icon"
               className="absolute top-2 right-2 bg-black/50 hover:bg-black/70 text-white z-50 w-8 h-8 md:w-10 md:h-10"
+              aria-label="Chiudi galleria"
               onClick={() => setGalleryOpen(false)}
             >
               <X className="w-4 h-4 md:w-5 md:h-5" />
@@ -320,6 +321,7 @@ export default function CamerePage() {
               variant="secondary"
               size="icon"
               className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-8 h-8 md:w-10 md:h-10"
+              aria-label="Foto precedente"
               onClick={prevImage}
             >
               <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
@@ -328,6 +330,7 @@ export default function CamerePage() {
               variant="secondary"
               size="icon"
               className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white w-8 h-8 md:w-10 md:h-10"
+              aria-label="Foto successiva"
               onClick={nextImage}
             >
               <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
@@ -343,6 +346,7 @@ export default function CamerePage() {
               {currentGallery.map((photo, index) => (
                 <button
                   key={index}
+                  aria-label={`Mostra foto ${index + 1} – ${photo.alt}`}
                   onClick={() => setCurrentImageIndex(index)}
                   className={`relative flex-shrink-0 w-12 h-9 md:w-16 md:h-12 rounded overflow-hidden border-2 transition-all ${
                     index === currentImageIndex
@@ -352,7 +356,7 @@ export default function CamerePage() {
                 >
                   <Image
                     src={photo.src || "/placeholder.svg"}
-                    alt={`Thumbnail ${index + 1}`}
+                    alt={photo.alt}
                     fill
                     className="object-cover"
                   />
