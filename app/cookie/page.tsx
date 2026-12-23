@@ -8,40 +8,36 @@ import { Cookie, Settings, BarChart, Eye } from "lucide-react"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { useState, useEffect } from "react"
 import { useLanguage } from "@/components/language-provider"
-
-interface CookiePreferences {
-  necessary: boolean
-  analytics: boolean
-  marketing: boolean
-}
+import {
+  allPreferences,
+  necessaryOnlyPreferences,
+  notifyReviewConsent,
+  readPreferences,
+  ReviewConsent,
+  type CookiePreferences,
+} from "@/components/review-consent"
 
 export default function CookiePage() {
   const { t } = useLanguage()
   const { ref: heroRef, isVisible: heroVisible } = useScrollAnimation()
-  const [preferences, setPreferences] = useState<CookiePreferences>({
-    necessary: true,
-    analytics: false,
-    marketing: false,
-  })
+  const [preferences, setPreferences] = useState<CookiePreferences>(necessaryOnlyPreferences)
   const [isLoaded, setIsLoaded] = useState(false)
   const [notification, setNotification] = useState<string | null>(null)
 
   useEffect(() => {
     const loadPreferences = () => {
       try {
-        const saved = localStorage.getItem("cookie-consent")
-        if (saved) {
-          const parsedPrefs = JSON.parse(saved)
-          setPreferences(parsedPrefs)
-          console.log("[v0] Loaded preferences:", parsedPrefs)
-        }
+        setPreferences(readPreferences())
       } catch (error) {
+        setPreferences(necessaryOnlyPreferences)
         console.log("[v0] Error loading preferences:", error)
       }
       setIsLoaded(true)
     }
 
     loadPreferences()
+    window.addEventListener("al22:review-consent", loadPreferences)
+    return () => window.removeEventListener("al22:review-consent", loadPreferences)
   }, [])
 
   const showNotification = (message: string) => {
@@ -55,7 +51,7 @@ export default function CookiePage() {
       localStorage.setItem("cookie-consent-date", new Date().toISOString())
       localStorage.setItem("cookie-banner-dismissed", "true")
 
-      setPreferences(newPrefs)
+      notifyReviewConsent()
 
       if (newPrefs.analytics) {
         console.log("[v0] Analytics cookies enabled")
@@ -72,13 +68,7 @@ export default function CookiePage() {
   }
 
   const acceptAll = () => {
-    const allAccepted = {
-      necessary: true,
-      analytics: true,
-      marketing: true,
-    }
-
-    if (savePreferences(allAccepted)) {
+    if (savePreferences(allPreferences)) {
       showNotification(t("allPreferencesSaved"))
     } else {
       showNotification(t("errorSavingPreferences"))
@@ -86,13 +76,7 @@ export default function CookiePage() {
   }
 
   const acceptNecessaryOnly = () => {
-    const necessaryOnly = {
-      necessary: true,
-      analytics: false,
-      marketing: false,
-    }
-
-    if (savePreferences(necessaryOnly)) {
+    if (savePreferences(necessaryOnlyPreferences)) {
       showNotification(t("onlyNecessaryAccepted"))
     } else {
       showNotification(t("errorSavingPreferences"))
@@ -206,6 +190,7 @@ export default function CookiePage() {
                       <div className="w-4 h-4 bg-white rounded-full mx-1 shadow-sm"></div>
                     </button>
                   </div>
+                  <ReviewConsent checked={preferences.externalReviews} onToggle={() => togglePreference("externalReviews")} />
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-4">

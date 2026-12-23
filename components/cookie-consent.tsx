@@ -6,65 +6,56 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Cookie, Settings, X, Check } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
-
-interface CookiePreferences {
-  necessary: boolean
-  analytics: boolean
-  marketing: boolean
-}
+import {
+  allPreferences,
+  necessaryOnlyPreferences,
+  notifyReviewConsent,
+  ReviewConsent,
+  type CookiePreferences,
+} from "@/components/review-consent"
 
 export function CookieConsent() {
   const { t } = useLanguage()
 
   const [showBanner, setShowBanner] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
-  const [preferences, setPreferences] = useState<CookiePreferences>({
-    necessary: true,
-    analytics: false,
-    marketing: false,
-  })
+  const [preferences, setPreferences] = useState<CookiePreferences>(necessaryOnlyPreferences)
 
   useEffect(() => {
-    const consent = localStorage.getItem("cookie-consent")
-    if (!consent) {
-      const timer = setTimeout(() => setShowBanner(true), 1000)
-      return () => clearTimeout(timer)
+    let timer: ReturnType<typeof setTimeout>
+    const syncBanner = () => {
+      clearTimeout(timer)
+      setShowBanner(false)
+      setShowSettings(false)
+      if (!localStorage.getItem("cookie-consent")) {
+        setPreferences(necessaryOnlyPreferences)
+        timer = setTimeout(() => setShowBanner(true), 1000)
+      }
+    }
+    syncBanner()
+    window.addEventListener("al22:review-consent", syncBanner)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener("al22:review-consent", syncBanner)
     }
   }, [])
 
   const acceptAll = () => {
-    const allAccepted = {
-      necessary: true,
-      analytics: true,
-      marketing: true,
-    }
-    setPreferences(allAccepted)
-    saveCookiePreferences(allAccepted)
-    setShowBanner(false)
-    setShowSettings(false)
+    saveCookiePreferences(allPreferences)
   }
 
   const acceptNecessaryOnly = () => {
-    const necessaryOnly = {
-      necessary: true,
-      analytics: false,
-      marketing: false,
-    }
-    setPreferences(necessaryOnly)
-    saveCookiePreferences(necessaryOnly)
-    setShowBanner(false)
-    setShowSettings(false)
+    saveCookiePreferences(necessaryOnlyPreferences)
   }
 
   const saveCustomPreferences = () => {
     saveCookiePreferences(preferences)
-    setShowBanner(false)
-    setShowSettings(false)
   }
 
   const saveCookiePreferences = (prefs: CookiePreferences) => {
     localStorage.setItem("cookie-consent", JSON.stringify(prefs))
     localStorage.setItem("cookie-consent-date", new Date().toISOString())
+    notifyReviewConsent()
 
     if (prefs.analytics) {
       console.log("[v0] Analytics cookies enabled")
@@ -95,7 +86,7 @@ export function CookieConsent() {
                   <Cookie className="w-8 h-8 text-primary animate-bounce" />
                   <div>
                     <h3 className="font-cinzel text-lg font-semibold text-primary mb-2">{t("cookieSettings")}</h3>
-                    <p className="text-sm text-muted-foreground">{t("cookiesExplanation")}</p>
+                    <p className="text-sm text-muted-foreground">{t("cookiesExplanation")} {t("externalReviewsInfo")}</p>
                   </div>
                 </div>
 
@@ -193,6 +184,7 @@ export function CookieConsent() {
                   </div>
                   <p className="text-sm text-muted-foreground">{t("marketingCookiesAds")}</p>
                 </div>
+                <ReviewConsent checked={preferences.externalReviews} onToggle={() => togglePreference("externalReviews")} />
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 mt-8">

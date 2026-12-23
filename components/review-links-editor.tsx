@@ -165,13 +165,23 @@ export function ReviewLinksEditor() {
 
   return <Card className="min-w-0 py-4">
     <CardContent className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
-      <h2 className="font-semibold">Recensioni Google più recenti</h2>
+      <div className="max-w-2xl space-y-1">
+        <h2 className="font-semibold">Recensioni Google</h2>
+        <p className="text-sm text-muted-foreground">
+          Il carosello aggiorna i commenti tramite ReplyOnTheFly. Google sceglie fino a cinque recensioni per pertinenza.
+          Usa “Gestisci link” solo per mettere in evidenza singole valutazioni accanto al carosello.
+        </p>
+        <a href="https://www.replyonthefly.com/tools/google-reviews-widget" target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 py-1 text-sm underline underline-offset-4">
+          Come funziona il carosello <ExternalLink size={14} aria-hidden />
+        </a>
+      </div>
       <Dialog open={open} onOpenChange={toggle}>
         <Button asChild className="min-h-11" variant="outline"><DialogTrigger>Gestisci link</DialogTrigger></Button>
         <DialogContent className="flex max-h-[92dvh] w-[95vw] max-w-3xl flex-col gap-0 overflow-hidden rounded-xl p-0">
           <DialogHeader className="border-b p-4 pr-10 text-left">
-            <DialogTitle>Recensioni Google più recenti</DialogTitle>
-            <DialogDescription>Modifica o rimuovi i link, poi premi “Salva sul sito”. Le due recensioni più recenti saranno visibili per prime.</DialogDescription>
+            <DialogTitle>Valutazioni Google in evidenza</DialogTitle>
+            <DialogDescription>Le due più recenti tra quelle inserite appariranno per prime. Questi link sono facoltativi e non cambiano il carosello.</DialogDescription>
           </DialogHeader>
           <div className="min-h-0 space-y-4 overflow-y-auto p-4" ref={scrollArea}>
             <ol className="list-decimal space-y-1 pl-5 text-sm">

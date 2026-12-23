@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Shield, Eye, Lock, Users, Mail, Phone } from "lucide-react"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { useLanguage } from "@/components/language-provider"
+import { ReviewPrivacyNotice } from "@/components/review-consent"
 
 export default function PrivacyPage() {
   const { ref: heroRef, isVisible: heroVisible } = useScrollAnimation()
@@ -109,6 +110,11 @@ const PRIVACY_CONTACT = {
                   <li>{t("trustedProviders")}</li>
                   <li>{t("explicitConsent")}</li>
                 </ul>
+                <h3 className="font-semibold">{t("externalReviewsTitle")}</h3>
+                <ReviewPrivacyNotice />
+                <a className="inline-block underline underline-offset-4" href="/cookies">
+                  {t("manageCookiePreferences")}
+                </a>
               </CardContent>
             </Card>
 

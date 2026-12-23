@@ -22,6 +22,7 @@ const { ReviewRequests } = require('../components/review-requests')
 const { LanguageProvider } = require('../components/language-provider')
 const ReviewsSection = require('../components/ReviewsSection').default
 const { BOOKING_REVIEWS_URL, GOOGLE_REVIEWS_URL, GOOGLE_MAPS_EMBED_URL } = require('../lib/review-links')
+const { hasReviewConsent, reviewFrameHeight, REVIEW_WIDGET_DOCUMENT } = require('../lib/google-review-widget')
 const now = new Date('2026-07-12T11:00:00Z')
 const recent = {
   id: 'guest-A', status: 'confirmed', checkIn: '2026-07-08', checkOut: '2026-07-10',
@@ -118,7 +119,9 @@ test('public review sections use the right links and wait for activation before 
       assert.ok(markup.includes('href="' + url + '"'))
     }
     assert.match(markup, /Mostra la scheda Google/)
-    assert.doesNotMatch(markup, /<iframe|aggregateRating/)
+    assert.match(markup, /Leggi i commenti qui/)
+    assert.match(markup, /ReplyOnTheFly e Google/)
+    assert.doesNotMatch(markup, /<iframe|aggregateRating|reviews\.js|<script/)
     assert.doesNotMatch(markup.replace(/<[^>]*>/g, ''), /4\.8|4\.9|250\+|Marco Rossi|Firestore|Caricamento/)
   }
   assert.equal(new URL(GOOGLE_REVIEW_URL).searchParams.get('placeid'), 'ChIJT2kHwwrLRxMRA5GwBrAdrmk')
@@ -126,6 +129,34 @@ test('public review sections use the right links and wait for activation before 
   assert.ok(GOOGLE_REVIEWS_URL.includes('0x69ae1db006b09103'))
   assert.ok(BOOKING_REVIEWS_URL.includes('booking.com/hotel/it/approdo-polignano-a-mare'))
   assert.equal(new URL(BOOKING_REVIEWS_URL).hash, '#tab-reviews')
+})
+
+test('the external review carousel needs current, explicit consent regardless of previous cookie choices', () => {
+  const now = new Date().toISOString()
+  const granted = JSON.stringify({ externalReviews: true, marketing: false, analytics: false })
+  assert.equal(hasReviewConsent(granted, now), true)
+  for (const raw of [null, '{}', 'invalid', 'null', '{"externalReviews":"true"}',
+    '{"externalReviews":false}', '{"analytics":true,"marketing":true,"necessary":true}']) {
+    assert.equal(hasReviewConsent(raw, now), false)
+  }
+  for (const date of [null, '', 'invalid', new Date(Date.now() - 360 * 86400000).toISOString(),
+    new Date(Date.now() + 86400000).toISOString()]) {
+    assert.equal(hasReviewConsent(granted, date), false)
+  }
+})
+
+test('the carousel uses the public property id with no static seed or positive rating filter', () => {
+  assert.match(REVIEW_WIDGET_DOCUMENT, /src="https:\/\/www\.replyonthefly\.com\/widget\/reviews\.js"/)
+  assert.match(REVIEW_WIDGET_DOCUMENT, /data-place-id="ChIJT2kHwwrLRxMRA5GwBrAdrmk"/)
+  assert.match(REVIEW_WIDGET_DOCUMENT, /data-layout="carousel"/)
+  assert.doesNotMatch(REVIEW_WIDGET_DOCUMENT, /data-rotf-seed|data-min|api_key|firebase|bookingId/i)
+  const message = { type: 'al22:reviews-size', height: 343 }
+  assert.equal(reviewFrameHeight(message), 345)
+  assert.equal(reviewFrameHeight({ ...message, height: 9000 }), 1200)
+  for (const input of [null, {}, false, { type: 'other', height: 343 },
+    ...[0, 100, -1, 120.5, '200', NaN, Infinity].map(height => ({ ...message, height }))]) {
+    assert.equal(reviewFrameHeight(input), null)
+  }
 })
 
 test('individual Google ratings open directly and keep the month precision and supplied order', () => {

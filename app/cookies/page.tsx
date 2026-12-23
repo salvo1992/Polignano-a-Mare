@@ -6,14 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Cookie, Settings, BarChart, Eye, RotateCcw } from "lucide-react"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect } from "react"
 import { useLanguage } from "@/components/language-provider"
-
-type CookiePreferences = {
-  necessary: boolean
-  analytics: boolean
-  marketing: boolean
-}
+import {
+  allPreferences,
+  necessaryOnlyPreferences,
+  notifyReviewConsent,
+  readPreferences,
+  ReviewConsent,
+  type CookiePreferences,
+} from "@/components/review-consent"
 
 const STORAGE_KEY = "cookie-consent"
 const STORAGE_AT = "cookie-consent-date"
@@ -32,28 +34,34 @@ export default function CookiesPage() {
   const { t } = useLanguage()
   const { ref: heroRef, isVisible: heroVisible } = useScrollAnimation()
 
-  const [preferences, setPreferences] = useState<CookiePreferences>({
-    necessary: true,
-    analytics: false,
-    marketing: false,
-  })
+  const [preferences, setPreferences] = useState<CookiePreferences>(necessaryOnlyPreferences)
   const [loaded, setLoaded] = useState(false)
   const [notification, setNotification] = useState<string | null>(null)
 
   useEffect(() => {
+    const syncPreferences = () => {
+      try {
+        setPreferences(readPreferences())
+      } catch {
+        setPreferences(necessaryOnlyPreferences)
+      }
+    }
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
       const at = localStorage.getItem(STORAGE_AT)
       if (saved && !isExpired(at)) {
-        setPreferences(JSON.parse(saved))
+        syncPreferences()
       } else {
         // scaduto o assente: reset
         localStorage.removeItem(STORAGE_KEY)
         localStorage.removeItem(STORAGE_AT)
         localStorage.removeItem(BANNER_DISMISSED)
+        if (saved) notifyReviewConsent()
       }
     } catch {}
     setLoaded(true)
+    window.addEventListener("al22:review-consent", syncPreferences)
+    return () => window.removeEventListener("al22:review-consent", syncPreferences)
   }, [])
 
   const show = (msg: string) => {
@@ -66,7 +74,7 @@ export default function CookiesPage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs))
       localStorage.setItem(STORAGE_AT, new Date().toISOString())
       localStorage.setItem(BANNER_DISMISSED, "true")
-      setPreferences(prefs)
+      notifyReviewConsent()
       return true
     } catch {
       return false
@@ -74,12 +82,12 @@ export default function CookiesPage() {
   }
 
   const acceptAll = () => {
-    if (persist({ necessary: true, analytics: true, marketing: true })) show(t("allPreferencesSaved"))
+    if (persist(allPreferences)) show(t("allPreferencesSaved"))
     else show(t("errorSavingPreferences"))
   }
 
   const onlyNecessary = () => {
-    if (persist({ necessary: true, analytics: false, marketing: false })) show(t("onlyNecessaryAccepted"))
+    if (persist(necessaryOnlyPreferences)) show(t("onlyNecessaryAccepted"))
     else show(t("errorSavingPreferences"))
   }
 
@@ -98,20 +106,19 @@ export default function CookiesPage() {
       localStorage.removeItem(STORAGE_KEY)
       localStorage.removeItem(STORAGE_AT)
       localStorage.removeItem(BANNER_DISMISSED)
-      setPreferences({ necessary: true, analytics: false, marketing: false })
+      notifyReviewConsent()
       show("✅ Preferenze reimpostate.")
     } catch {
       show(t("errorSavingPreferences"))
     }
   }
 
-  const statusBadge = useMemo(() => {
-    const { analytics, marketing } = preferences
-    if (analytics && marketing) return "Tutti i cookie attivi"
-    if (!analytics && !marketing) return "Solo necessari"
-    if (analytics && !marketing) return "Necessari + Analitici"
-    return "Necessari + Marketing"
-  }, [preferences])
+  const statusBadge = [
+    t("necessaryCookiesTitle"),
+    preferences.analytics && t("analyticsCookiesTitle"),
+    preferences.marketing && t("marketingCookiesTitle"),
+    preferences.externalReviews && t("externalReviewsTitle"),
+  ].filter(Boolean).join(" + ")
 
   if (!loaded) {
     return (
@@ -145,12 +152,12 @@ export default function CookiesPage() {
           </div>
 
           <Card className="mb-8">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-wrap items-start justify-between gap-2 sm:flex-row sm:items-center">
               <CardTitle className="flex items-center gap-2 text-primary">
                 <Settings className="w-5 h-5" />
                 {t("manageCookiePreferences")}
               </CardTitle>
-              <span className="text-xs px-2 py-1 rounded bg-muted text-foreground">{statusBadge}</span>
+              <span className="text-xs px-2 py-1 rounded bg-muted text-foreground sm:max-w-sm">{statusBadge}</span>
             </CardHeader>
             <CardContent className="space-y-5">
               <p className="text-muted-foreground">{t("customizeCookiePreferences")}</p>
@@ -201,6 +208,8 @@ export default function CookiesPage() {
                   <div className="w-4 h-4 bg-white rounded-full mx-1 shadow" />
                 </button>
               </div>
+
+              <ReviewConsent checked={preferences.externalReviews} onToggle={() => toggle("externalReviews")} />
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Button onClick={onlyNecessary} variant="outline" className="flex-1">

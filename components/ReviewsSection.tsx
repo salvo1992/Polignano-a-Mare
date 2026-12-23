@@ -1,10 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Image from "next/image"
 import { ArrowUpRight, MapPin, PenLine, Star } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
-import { photos } from "@/lib/property-photos"
+import { GoogleReviewCarousel } from "@/components/google-review-carousel"
 import { PROPERTY } from "@/lib/property"
 import { BOOKING_REVIEWS_URL, GOOGLE_MAPS_EMBED_URL, GOOGLE_REVIEW_URL, GOOGLE_REVIEWS_URL, type ReviewLink } from "@/lib/review-links"
 
@@ -44,21 +43,14 @@ function GooglePlace() {
   const { t } = useLanguage()
   const [active, setActive] = useState(false)
 
-  // Only contact Google when a visitor asks to load the external content.
-  if (active) return <PlaceFrame />
-
   return (
-    <div className="relative isolate flex h-full min-h-64 flex-col items-start justify-end overflow-hidden bg-[#073a48] p-6 text-white sm:min-h-[380px] sm:p-9">
-      <Image src={photos.pool} alt="" fill sizes="(min-width: 1152px) 540px, (min-width: 900px) 46vw, 100vw"
-        className="-z-20 object-cover" />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#052b38] via-[#052b38]/65 to-transparent" />
-      <p className="mb-1 flex items-center gap-2 text-sm font-medium"><MapPin aria-hidden size={16} /> Google Maps</p>
-      <p className="mb-4 text-pretty text-xl font-medium sm:text-2xl">{t("googleScoreTitle")}</p>
-      <button type="button" onClick={() => setActive(true)} aria-describedby="maps-privacy"
-        className="min-h-11 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#124958] hover:bg-cyan-50 focus-visible:outline focus-visible:outline-offset-4">
-        {t("showGooglePlace")}
+    <div className="mt-3">
+      <button type="button" onClick={() => setActive(!active)} aria-describedby="maps-privacy" aria-expanded={active}
+        className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4">
+        <MapPin aria-hidden size={16} /> {active ? t("close") + " · Google Maps" : t("showGooglePlace")}
       </button>
-      <p id="maps-privacy" className="mt-3 max-w-sm text-xs leading-5 text-white/95">{t("googlePlaceNote")}</p>
+      <p id="maps-privacy" className="text-xs leading-5 text-[#45616a]">{t("googlePlaceNote")}</p>
+      {active && <div className="mt-3 overflow-hidden rounded-xl"><PlaceFrame /></div>}
     </div>
   )
 }
@@ -120,8 +112,8 @@ export default function ReviewsSection({ standalone, className, items = [] }: {
   return (
     <section aria-labelledby="guest-reviews" className={className}>
       <div className="mx-auto max-w-6xl px-2 sm:px-6">
-        <div className="grid overflow-hidden rounded-2xl border border-[#165367]/15 bg-white shadow-sm lg:grid-cols-2">
-          <div className="min-w-0 px-4 py-6 text-[#103e50] sm:p-9">
+        <div className="grid overflow-hidden rounded-2xl border border-[#165367]/15 bg-white text-[#103e50] shadow-sm lg:grid-cols-[46%_54%]">
+          <div className="min-w-0 px-4 pt-6 sm:px-8 sm:pt-8">
             <p className="mb-3 text-xs font-medium uppercase tracking-[0.17em] text-[#446575]">{PROPERTY.name}</p>
             <Heading id="guest-reviews" className="text-balance font-cinzel text-2xl font-bold leading-tight sm:text-3xl">
               {standalone ? t("guestReviewLink") : t("reviewsTitle")}
@@ -130,6 +122,11 @@ export default function ReviewsSection({ standalone, className, items = [] }: {
               {items.length ? <SelectedRatings items={items} /> :
                 <p className="mb-6 text-pretty leading-relaxed text-[#45616a]">{t("reviewsDescription")}</p>}
             </div>
+          </div>
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <GoogleReviewCarousel />
+          </div>
+          <div className="min-w-0 px-4 pb-6 sm:px-8 sm:pb-8">
             <div className="divide-y divide-[#113f50]/15 border-y border-[#113f50]/15">
               {sources.map(({ label, url, hint }) => (
                 <a key={url} href={url} target="_blank" rel="noopener noreferrer"
@@ -148,8 +145,8 @@ export default function ReviewsSection({ standalone, className, items = [] }: {
               <PenLine size={17} aria-hidden className="shrink-0" />
               {t("writeGoogleReview")}
             </a>
+            <GooglePlace />
           </div>
-          <GooglePlace />
         </div>
       </div>
     </section>
