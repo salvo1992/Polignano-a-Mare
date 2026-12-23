@@ -109,10 +109,6 @@ export default function ReviewsSection({ standalone, className, items = [], revi
   const summary = reviews?.summary
   const ratingsFirst = items.length > 0 && (!comments.length || items[0].date.slice(0, 7) > comments[0].publishedAt.slice(0, 7))
   const Heading = standalone ? "h1" : "h2"
-  const sources = [
-    { label: t("readBookingReviews"), url: BOOKING_REVIEWS_URL, hint: t("bookingReviewSort") },
-    { label: t("readGoogleReviews"), url: GOOGLE_REVIEWS_URL, hint: t("googleReviewSort") },
-  ]
 
   return (
     <section aria-labelledby="guest-reviews" className={className}>
@@ -124,6 +120,14 @@ export default function ReviewsSection({ standalone, className, items = [], revi
               {standalone ? t("guestReviewLink") : t("carouselHeading")}
             </Heading>
           </div>
+          <a href={BOOKING_REVIEWS_URL} target="_blank" rel="noopener noreferrer"
+            className="group mb-6 flex w-full items-center justify-between gap-4 rounded-xl bg-[#103e50] px-4 py-4 text-left text-white hover:bg-[#10556a] focus-visible:outline-offset-4 sm:px-6">
+            <span className="flex flex-col gap-1">
+              <span className="text-lg font-semibold leading-snug underline-offset-4 group-hover:underline">{t("readBookingReviews")}</span>
+              <span className="text-sm leading-5 text-[#e2f1f5]">{t("bookingReviewSort")}</span>
+            </span>
+            <ArrowUpRight aria-hidden size={24} className="shrink-0 motion-safe:transition-transform group-hover:translate-x-0.5" />
+          </a>
           <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-9">
             <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
               {comments.length > 0 ? <GuestReviewCarousel comments={comments} /> : (
@@ -152,18 +156,14 @@ export default function ReviewsSection({ standalone, className, items = [], revi
               </div>
             )}
             <div className="min-w-0 lg:col-start-2 lg:self-start">
-              <div className="divide-y divide-[#113f50]/15 border-y border-[#113f50]/15">
-                {sources.map(({ label, url, hint }) => (
-                  <a key={url} href={url} target="_blank" rel="noopener noreferrer"
-                    className="group flex min-h-14 items-center justify-between gap-3 py-3">
-                    <span>
-                      <span className="block font-semibold underline-offset-4 group-hover:underline">{label}</span>
-                      <span className="mt-0.5 block text-pretty text-sm text-[#45616a]">{hint}</span>
-                    </span>
-                    <ArrowUpRight aria-hidden size={19} className="shrink-0 motion-safe:transition-transform group-hover:translate-x-0.5" />
-                  </a>
-                ))}
-              </div>
+              <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer"
+                className="group flex min-h-14 items-center justify-between gap-3 border-y border-[#113f50]/15 py-3">
+                <span>
+                  <span className="block font-semibold underline-offset-4 group-hover:underline">{t("readGoogleReviews")}</span>
+                  <span className="mt-0.5 block text-pretty text-sm text-[#45616a]">{t("googleReviewSort")}</span>
+                </span>
+                <ArrowUpRight aria-hidden size={19} className="shrink-0 motion-safe:transition-transform group-hover:translate-x-0.5" />
+              </a>
               <p className="mb-3 mt-6 text-sm text-[#45616a]">{t("alreadyStayed")}</p>
               <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#10556a] px-3 py-3 text-sm font-semibold text-white hover:bg-[#0a3f51] sm:px-5">

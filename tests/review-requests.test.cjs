@@ -80,6 +80,20 @@ test('latest guest per contact wins, recent first, without sharing full names or
   assert.deepEqual(reviewGuests([recent, { ...recent, id: 'in-house', checkOut: '2026-07-15' }], now), [])
 })
 
+test('Booking.com guests are identified by their stay channel after cross-channel exclusions', () => {
+  for (const patch of [{ origin: 'booking' }, { channelName: ' Booking.com ' }, { origin: 'Booking.com' }]) {
+    const stay = { ...recent, ...patch }
+    assert.equal(reviewGuests([stay], now)[0].fromBooking, true)
+    assert.deepEqual(reviewGuests([stay, { ...recent, id: 'other', origin: 'site', doNotContact: true }], now), [])
+  }
+  for (const patch of [{}, { origin: 'direct' }, { channelName: 'Direct booking' },
+    { origin: 'site', channelName: 'booking.com' }, { email: 'ar@guest.booking.com' }]) {
+    assert.equal(reviewGuests([{ ...recent, ...patch }], now)[0].fromBooking, false)
+  }
+  const markup = renderToStaticMarkup(createElement(ReviewRequests, { bookings: [recent] }))
+  assert.match(markup, /Solo ospiti Booking\.com/)
+})
+
 test('wa.me accepts numeric addresses only and preserves the exact editable, neutral message', () => {
   for (const value of ['+39 333 123 4567', '0039 (333) 123-4567', '393331234567', '3331234567']) {
     assert.equal(whatsappNumber(value), '393331234567')
@@ -119,6 +133,9 @@ test('public review sections use the right links and wait for activation before 
     for (const url of [GOOGLE_REVIEWS_URL, GOOGLE_REVIEW_URL, BOOKING_REVIEWS_URL]) {
       assert.ok(markup.includes('href="' + url + '"'))
     }
+    assert.equal(markup.match(/<a href="([^"]+)"/)[1], BOOKING_REVIEWS_URL)
+    assert.equal(markup.split(BOOKING_REVIEWS_URL).length, 2)
+    assert.match(markup, /Più recenti/)
     assert.match(markup, /Mostra la scheda Google/)
     assert.doesNotMatch(markup, /Leggi i commenti qui|ReplyOnTheFly|Caricamento delle recensioni/)
     assert.doesNotMatch(markup, /<iframe|aggregateRating|reviews\.js|<script/)

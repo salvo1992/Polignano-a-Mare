@@ -14,6 +14,7 @@ export interface ReviewBooking {
   guestLast?: string
   roomName?: string
   origin?: string
+  channelName?: string
   isTestBooking?: boolean
   isTest?: boolean
   isBlocked?: boolean
@@ -67,7 +68,16 @@ function excluded(booking: ReviewBooking) {
     preferences?.whatsapp === false || preferences?.reviewRequests === false
 }
 
-export type ReviewGuest = { id: string; name: string; number: string; departure: string }
+export type ReviewGuest = { id: string; name: string; number: string; departure: string; fromBooking: boolean }
+
+// Smoobu supplies a channel name and the importer also saves a normalized
+// origin. A booking channel identifies the stay, never the source of a review.
+function cameFromBooking(booking: ReviewBooking) {
+  const channel = String(booking.channelName || "").trim()
+  const origin = String(booking.origin || "").trim()
+  if (/^(site|direct|manual|airbnb|expedia|vrbo)$/i.test(origin)) return false
+  return /^booking(?:\.com)?$/i.test(channel) || /^booking(?:\.com)?$/i.test(origin)
+}
 
 export function reviewGuests(bookings: readonly ReviewBooking[], now = new Date()): ReviewGuest[] {
   const time = Object.fromEntries(localClock.formatToParts(now).map(part => [part.type, part.value]))
@@ -102,7 +112,7 @@ export function reviewGuests(bookings: readonly ReviewBooking[], now = new Date(
       continue
     }
     const name = [first, last && `${last[0]}.`].filter(Boolean).join(" ") || "Ospite"
-    candidates.push({ id: booking.id, number, name, departure, email })
+    candidates.push({ id: booking.id, number, name, departure, email, fromBooking: cameFromBooking(booking) })
   }
 
   const guests: ReviewGuest[] = []

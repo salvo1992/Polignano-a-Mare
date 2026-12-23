@@ -129,7 +129,7 @@ function GuestRequest({ guest, message }: { guest: ReviewGuest; message: string 
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="min-w-0">
         <p className="break-words font-medium">{guest.name} · •••• {guest.number.slice(-4)}</p>
-        <p className="text-sm text-muted-foreground">Check-out <time dateTime={guest.departure}>{date}</time></p>
+        <p className="text-sm text-muted-foreground">Check-out <time dateTime={guest.departure}>{date}</time>{guest.fromBooking && " · Booking.com"}</p>
       </div>
       {archived && <span className="flex items-center gap-1 text-sm"><Check aria-hidden className="h-4 w-4" /> Archiviata</span>}
     </div>
@@ -159,6 +159,7 @@ export function ReviewRequests({ bookings, bookingsState = "ready" }: {
   const [draft, setDraft] = useState(initialMessage)
   const [notice, setNotice] = useState("")
   const [limit, setLimit] = useState(5)
+  const [bookingOnly, setBookingOnly] = useState(false)
   const [now, setNow] = useState<Date | null>(null)
   const editor = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
@@ -166,7 +167,11 @@ export function ReviewRequests({ bookings, bookingsState = "ready" }: {
     const timer = window.setInterval(() => setNow(new Date()), 60000)
     return () => window.clearInterval(timer)
   }, [])
-  const guests = useMemo(() => now ? reviewGuests(bookings, now) : [], [bookings, now])
+  // Apply the channel filter only after contact refusals and duplicate stays
+  // have been checked across all channels.
+  const allGuests = useMemo(() => now ? reviewGuests(bookings, now) : [], [bookings, now])
+  const bookingGuests = allGuests.filter(guest => guest.fromBooking)
+  const guests = bookingOnly ? bookingGuests : allGuests
   const message = draft.trim()
   async function copy() {
     try {
@@ -214,11 +219,18 @@ export function ReviewRequests({ bookings, bookingsState = "ready" }: {
         </details>
         <div className="space-y-1 border-t pt-4">
           <h3 className="font-medium">Partenze degli ultimi {REVIEW_DAYS} giorni</h3>
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
+            <input type="checkbox" className="h-5 w-5 shrink-0" checked={bookingOnly}
+              disabled={!now || bookingsState !== "ready"}
+              onChange={event => { setBookingOnly(event.target.checked); setLimit(5) }} />
+            Solo ospiti Booking.com{now && bookingsState === "ready" && ` (${bookingGuests.length})`}
+          </label>
+          {bookingOnly && <p className="text-sm">Smoobu importa le prenotazioni. Con l’invito chiedi un nuovo commento per il sito. Le recensioni già scritte su Booking.com restano su Booking.com.</p>}
           <p className="text-sm text-muted-foreground">Una richiesta per recapito, dalla partenza più recente. Archivia gli inviti già gestiti. L’archivio è visibile solo in questo browser.</p>
         </div>
         {bookingsState === "error" ? <p role="alert">Non è stato possibile leggere le prenotazioni. Ricarica il pannello per riprovare.</p>
           : !now || bookingsState === "loading" ? <p role="status">Verifica delle partenze…</p> : guests.length === 0
-          ? <p className="rounded-md bg-muted p-3 text-sm">Nessun contatto disponibile. Servono un soggiorno confermato e concluso, un numero valido e nessuna esclusione dalle comunicazioni nella prenotazione.</p>
+          ? <p className="rounded-md bg-muted p-3 text-sm">{bookingOnly ? "Nessun contatto Booking.com disponibile." : "Nessun contatto disponibile."} Servono un soggiorno confermato e concluso, un numero valido e nessuna esclusione dalle comunicazioni nella prenotazione.</p>
           : <ul className="divide-y border-t">
               {guests.slice(0, limit).map(guest => <GuestRequest
                 key={`${guest.id}:${guest.number}:${guest.departure}`} guest={guest} message={message} />)}
