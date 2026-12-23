@@ -7,7 +7,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Users, Bed, Bath, Star, ArrowRight } from "lucide-react"
+import { Users, Bed, Bath, ArrowRight } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { useRoomPrices } from "@/hooks/use-room-prices"
 
@@ -65,14 +65,7 @@ export function RoomsPreview() {
                 </div>
 
                 <div className="p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-display text-xl font-bold text-foreground">{room.name}</h3>
-                    <div className="flex items-center gap-1">
-                      <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                      <span className="text-sm font-medium">{room.rating}</span>
-                      <span className="text-xs text-muted-foreground">({room.reviews})</span>
-                    </div>
-                  </div>
+                  <h3 className="mb-2 font-display text-xl font-bold text-foreground">{room.name}</h3>
 
                   <p className="text-muted-foreground mb-4 text-sm">{room.description}</p>
 

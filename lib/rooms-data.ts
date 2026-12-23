@@ -32,8 +32,6 @@ export const ROOMS = [
       "Aria condizionata",
       "TV satellitare",
     ],
-    rating: 4.9,
-    reviews: 56,
     featured: true,
   },
   {
@@ -68,8 +66,6 @@ export const ROOMS = [
       "WiFi gratuito",
       "Minibar",
     ],
-    rating: 4.9,
-    reviews: 56,
     featured: false,
   },
 ] as const

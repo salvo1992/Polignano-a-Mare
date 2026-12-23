@@ -1,9 +1,10 @@
 "use client"
 
+import Link from "next/link"
 import { useRoomContent } from "@/components/room-content-provider"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { Users, Bed, Bath, Mountain, Star, Check, MapPin, Clock } from "lucide-react"
+import { Users, Bed, Bath, Mountain, MessageSquareText, Check, MapPin, Clock } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { PROPERTY } from "@/lib/property"
 
@@ -36,25 +37,19 @@ export function RoomDetails({ roomId }: RoomDetailsProps) {
     <div className="space-y-8">
       {/* Room Header */}
       <div>
-        <div className="flex items-start justify-between mb-4">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-foreground mb-2">{roomName}</h1>
-            <div className="flex items-center gap-4 text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <MapPin className="w-4 h-4" />
-                <span>
-                  {t("room")} {roomId}
-                </span>
-              </div>
-              <div className="flex items-center gap-1">
-                <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                <span className="font-medium">4.9</span>
-                <span>
-                  (45 {t("reviews")})
-                </span>
-              </div>
-            </div>
-          </div>
+        <h1 className="font-display text-3xl font-bold text-foreground mb-2">{roomName}</h1>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-4 text-muted-foreground">
+          <span className="inline-flex items-center gap-1">
+            <MapPin aria-hidden="true" className="w-4 h-4" />
+            {t("room")} {roomId}
+          </span>
+          <Link
+            href="/recensioni"
+            className="inline-flex items-center gap-2 py-1 font-medium text-foreground underline underline-offset-4 hover:decoration-2 focus-visible:outline-offset-4 dark:text-cyan-100"
+          >
+            <MessageSquareText aria-hidden="true" className="w-4 h-4 shrink-0" />
+            {t("guestReviewLink")}
+          </Link>
         </div>
 
         <p className="text-muted-foreground text-lg leading-relaxed mb-6">{roomDescription}</p>

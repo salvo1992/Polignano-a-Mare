@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
-import { MapPin, Phone, Mail, Facebook, Instagram, Clock, Star, MessageCircle } from "lucide-react"
+import { MapPin, Phone, Mail, Facebook, Instagram, Clock, MessageCircle, MessageSquareText } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { PROPERTY } from "@/lib/property"
 
@@ -115,12 +115,13 @@ export function Footer() {
               <span className="font-display text-xl font-semibold">Al 22 Suite & Spa Luxury Experience</span>
             </div>
             <p className="text-background/80 mb-4 text-sm leading-relaxed">{t("footerDescription")}</p>
-            <div className="flex items-center gap-1 mb-2">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-              ))}
-              <span className="text-sm ml-2">4.9/5 (127 {t("reviewsTitle").toLowerCase()})</span>
-            </div>
+            <Link
+              href="/recensioni"
+              className="inline-flex items-center gap-2 py-1 text-sm font-medium underline underline-offset-4 hover:decoration-2 focus-visible:outline-offset-4 dark:text-cyan-100"
+            >
+              <MessageSquareText aria-hidden="true" className="w-4 h-4 shrink-0" />
+              {t("guestReviewLink")}
+            </Link>
           </div>
 
           {/* Contact Info */}

@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { Heart, Award, Users, Calendar } from "lucide-react"
+import { Award, Users, Calendar } from "lucide-react"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { useLanguage } from "@/components/language-provider"
 import { photoDescriptions, photos } from "@/lib/property-photos"
@@ -25,7 +25,6 @@ export function StorySection() {
       yearsExperience: "Anni di Esperienza",
       happyGuests: "Ospiti Felici",
       awardsReceived: "Premi Ricevuti",
-      averageRating: "Rating Medio",
     },
     en: {
       paragraph1:
@@ -37,7 +36,6 @@ export function StorySection() {
       yearsExperience: "Years of Experience",
       happyGuests: "Happy Guests",
       awardsReceived: "Awards Received",
-      averageRating: "Average Rating",
     },
     fr: {
       paragraph1:
@@ -49,7 +47,6 @@ export function StorySection() {
       yearsExperience: "Années d'Expérience",
       happyGuests: "Clients Satisfaits",
       awardsReceived: "Prix Reçus",
-      averageRating: "Note Moyenne",
     },
     es: {
       paragraph1:
@@ -61,7 +58,6 @@ export function StorySection() {
       yearsExperience: "Años de Experiencia",
       happyGuests: "Huéspedes Felices",
       awardsReceived: "Premios Recibidos",
-      averageRating: "Calificación Promedio",
     },
     de: {
       paragraph1:
@@ -73,7 +69,6 @@ export function StorySection() {
       yearsExperience: "Jahre Erfahrung",
       happyGuests: "Glückliche Gäste",
       awardsReceived: "Erhaltene Auszeichnungen",
-      averageRating: "Durchschnittliche Bewertung",
     },
   }
 
@@ -132,7 +127,7 @@ export function StorySection() {
 
             <div
               ref={statsRef}
-              className={`grid grid-cols-2 md:grid-cols-4 gap-6 transition-all duration-1000 delay-600 ${statsVisible ? "animate-slide-in-up opacity-100" : "opacity-0 translate-y-[50px]"}`}
+              className={`grid grid-cols-3 gap-3 sm:gap-6 [overflow-wrap:anywhere] transition-all duration-1000 delay-600 ${statsVisible ? "animate-slide-in-up opacity-100" : "opacity-0 translate-y-[50px]"}`}
             >
               <div className="text-center group hover:scale-110 transition-transform duration-300">
                 <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:shadow-lg transition-shadow">
@@ -160,16 +155,6 @@ export function StorySection() {
                 </div>
                 <div className="font-bold text-2xl text-roman-gradient animate-counter">15+</div>
                 <div className="text-sm text-muted-foreground">{content.awardsReceived}</div>
-              </div>
-              <div
-                className="text-center group hover:scale-110 transition-transform duration-300"
-                style={{ animationDelay: "0.6s" }}
-              >
-                <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full flex items-center justify-center mx-auto mb-2 group-hover:shadow-lg transition-shadow">
-                  <Heart className="w-6 h-6 text-primary group-hover:animate-pulse" />
-                </div>
-                <div className="font-bold text-2xl text-roman-gradient animate-counter">4.9/5</div>
-                <div className="text-sm text-muted-foreground">{content.averageRating}</div>
               </div>
             </div>
           </div>

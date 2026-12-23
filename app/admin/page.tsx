@@ -19,7 +19,7 @@ import { OwnerStorageSettings } from "@/components/owner-storage-settings"
 import { RoomStatusToggle } from "@/components/room-status-toggle"
 import { GuestsTracking } from "@/components/guests-tracking"
 import { SmoobuSyncPanel } from "@/components/smoobu-sync-panel"
-import { SmoobuReviewsSync } from "@/components/smoobu-reviews-sync"
+import { ReviewRequests } from "@/components/review-requests"
 import { SmoobuCredentialsSettings } from "@/components/smoobu-credentials-settings"
 import { BookingBlockDates } from "@/components/booking-block-dates"
 import { BookingCalendarFiltered } from "@/components/booking-calendar-filtered"
@@ -52,6 +52,7 @@ export default function AdminPage() {
 
 function AdminInner() {
   const [bookings, setBookings] = useState<Booking[]>([])
+  const [bookingsState, setBookingsState] = useState<"loading" | "ready" | "error">("loading")
   const [storedRooms, setRooms] = useState<Room[]>([])
   const getRoomStatus = useRoomStatuses()
   const { prices: livePrices } = useRoomPrices()
@@ -84,11 +85,15 @@ function AdminInner() {
       const qb = query(collection(db, "bookings"), orderBy("checkIn", "asc"))
       unsubB = onSnapshot(
         qb,
-        (snap) => setBookings(snap.docs.map(d => {
-          const booking = { id: d.id, ...d.data() } as Booking
-          return { ...booking, roomName: normalizeRoomName(booking.roomName ?? "") }
-        })),
+        (snap) => {
+          setBookings(snap.docs.map(d => {
+            const booking = { id: d.id, ...d.data() } as Booking
+            return { ...booking, roomName: normalizeRoomName(booking.roomName ?? "") }
+          }))
+          setBookingsState("ready")
+        },
         (error) => {
+          setBookingsState("error")
           console.error("[v0] Error fetching bookings:", error)
         },
       )
@@ -104,6 +109,7 @@ function AdminInner() {
         },
       )
     } catch (error) {
+      setBookingsState("error")
       console.error("[v0] Error setting up Firestore listeners:", error)
     }
 
@@ -745,10 +751,8 @@ function AdminInner() {
               <OwnerStorageSettings />
               <SmoobuCredentialsSettings />
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                <SmoobuSyncPanel />
-                <SmoobuReviewsSync />
-              </div>
+              <SmoobuSyncPanel />
+              <ReviewRequests bookings={bookings} bookingsState={bookingsState} />
 
               <BookingBlockDates />
 

@@ -1,241 +1,104 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import type { Review } from "@/lib/reviews"
-import { getTop4Reviews } from "@/lib/reviews"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Star, MessageCircle } from "lucide-react"
-import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
+import { ArrowUpRight, MapPin, PenLine } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
+import { photos } from "@/lib/property-photos"
+import { PROPERTY } from "@/lib/property"
+import { BOOKING_REVIEWS_URL, GOOGLE_MAPS_EMBED_URL, GOOGLE_REVIEW_URL, GOOGLE_REVIEWS_URL } from "@/lib/review-links"
 
-type Props = {
-  className?: string
-  title?: string
-  subtitle?: string
-}
-
-const DEFAULT_REVIEWS: Review[] = [
-  {
-    id: "d1",
-    name: "Marco Rossi",
-    location: "Milano",
-    rating: 5,
-    comment: "Esperienza fantastica! Il servizio e impeccabile e la vista mozzafiato. Torneremo sicuramente!",
-    date: "Dicembre 2024",
-    verified: true,
-    source: "booking",
-  },
-  {
-    id: "d2",
-    name: "Sarah Johnson",
-    location: "London, UK",
-    rating: 5,
-    comment:
-      "Perfect location! The staff was incredibly helpful and the rooms are beautiful. Highly recommended!",
-    date: "Novembre 2024",
-    verified: true,
-    source: "airbnb",
-  },
-  {
-    id: "d3",
-    name: "Giuseppe Bianchi",
-    location: "Roma",
-    rating: 4,
-    comment: "Ottima struttura nel cuore di Polignano a Mare. Colazione eccellente e personale molto cortese.",
-    date: "Ottobre 2024",
-    verified: true,
-    source: "booking",
-  },
-  {
-    id: "d4",
-    name: "Marie Dubois",
-    location: "Paris, France",
-    rating: 5,
-    comment: "Un sejour merveilleux! L'emplacement est parfait et le service est exceptionnel.",
-    date: "Settembre 2024",
-    verified: true,
-    source: "direct",
-  },
-]
-
-interface ReviewStats {
-  totalReviews: number
-  averageRating: number
-  satisfaction: number
-  bySource: Record<string, number>
-}
-
-function getSourceBadgeClass(source?: string) {
-  switch (source) {
-    case "booking":
-      return "bg-blue-600 text-white"
-    case "airbnb":
-      return "bg-pink-600 text-white"
-    case "expedia":
-      return "bg-yellow-600 text-white"
-    case "direct":
-      return "bg-emerald-600 text-white"
-    default:
-      return "bg-muted text-foreground"
-  }
-}
-
-function getSourceLabel(source?: string) {
-  switch (source) {
-    case "booking":
-      return "Booking.com"
-    case "airbnb":
-      return "Airbnb"
-    case "expedia":
-      return "Expedia"
-    case "direct":
-      return "Diretta"
-    default:
-      return "Verificata"
-  }
-}
-
-export default function ReviewsSection({ className }: Props) {
-  const [reviews, setReviews] = useState<Review[]>([])
-  const [loading, setLoading] = useState(true)
-  const [stats, setStats] = useState<ReviewStats | null>(null)
+function PlaceFrame() {
   const { t } = useLanguage()
+  const box = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
 
   useEffect(() => {
-    const loadReviews = async () => {
-      try {
-        const top = await getTop4Reviews()
-        // getTop4Reviews already filters hidden + empty, just ensure basics
-        const published = top.filter((r) => r.rating > 0 && r.comment)
-        setReviews(published.length >= 2 ? published : DEFAULT_REVIEWS)
-      } catch {
-        setReviews(DEFAULT_REVIEWS)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    const loadStats = async () => {
-      try {
-        const res = await fetch("/api/reviews/stats")
-        const data = await res.json()
-        if (data.success) {
-          setStats(data)
-        }
-      } catch {
-        // Silently fail
-      }
-    }
-
-    loadReviews()
-    loadStats()
+    if (!box.current || !window.ResizeObserver) return
+    // Maps collapses to a pin below 400px. Fit the full card, including attribution,
+    // inside narrower screens without making the page scroll sideways.
+    const observer = new ResizeObserver(([entry]) => {
+      const { width } = entry.contentRect
+      if (width > 0) setScale(Math.min(1, width / 402))
+    })
+    observer.observe(box.current)
+    return () => observer.disconnect()
   }, [])
 
-  const displayedAvg = stats?.averageRating || 4.8
-  const displayedTotal = stats?.totalReviews || 250
-  const displayedSatisfaction = stats?.satisfaction || 98
+  return (
+    <div ref={box} className="relative min-h-[360px] min-w-0 overflow-hidden sm:min-h-[400px]">
+      <iframe
+        title={t("mapReviewTitle")}
+        src={GOOGLE_MAPS_EMBED_URL}
+        allowFullScreen
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        className="absolute left-0 top-0 origin-top-left border-0"
+        style={{ width: `${100 / scale}%`, height: `${100 / scale}%`, transform: `scale(${scale})` }}
+      />
+    </div>
+  )
+}
+
+function GooglePlace() {
+  const { t } = useLanguage()
+  const [active, setActive] = useState(false)
+
+  // Only contact Google when a visitor asks to load the external content.
+  if (active) return <PlaceFrame />
 
   return (
-    <section className={className}>
-      <div className="text-center mb-8">
-        <h2 className="text-3xl font-cinzel font-bold text-roman-gradient mb-4">{t("reviewsTitle")}</h2>
-        <p className="text-muted-foreground max-w-2xl mx-auto">{t("reviewsDescription")}</p>
-      </div>
+    <div className="relative isolate flex h-full min-h-64 flex-col items-start justify-end overflow-hidden bg-[#073a48] p-6 text-white sm:min-h-[380px] sm:p-9">
+      <Image src={photos.pool} alt="" fill sizes="(min-width: 1152px) 540px, (min-width: 900px) 46vw, 100vw"
+        className="-z-20 object-cover" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#052b38] via-[#052b38]/65 to-transparent" />
+      <p className="mb-1 flex items-center gap-2 text-sm font-medium"><MapPin aria-hidden size={16} /> Google Maps</p>
+      <p className="mb-4 text-pretty text-xl font-medium sm:text-2xl">{t("googleScoreTitle")}</p>
+      <button type="button" onClick={() => setActive(true)} aria-describedby="maps-privacy"
+        className="min-h-11 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#124958] hover:bg-cyan-50 focus-visible:outline focus-visible:outline-offset-4">
+        {t("showGooglePlace")}
+      </button>
+      <p id="maps-privacy" className="mt-3 max-w-sm text-xs leading-5 text-white/95">{t("googlePlaceNote")}</p>
+    </div>
+  )
+}
 
-      {loading ? (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="h-40 rounded-xl border border-border animate-pulse bg-muted/30" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-          {reviews.map((review) => (
-            <Card key={review.id} className="card-semi-transparent hover:shadow-lg transition-all duration-300">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`w-3 h-3 ${i < (review.rating ?? 0) ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`}
-                      />
-                    ))}
-                  </div>
-                  {review.source && (
-                    <Badge
-                      variant="secondary"
-                      className={`text-[10px] px-1.5 py-0 ${getSourceBadgeClass(review.source)}`}
-                    >
-                      {getSourceLabel(review.source)}
-                    </Badge>
-                  )}
-                </div>
+export default function ReviewsSection({ standalone, className }: { standalone?: boolean; className?: string }) {
+  const { t } = useLanguage()
+  const Heading = standalone ? "h1" : "h2"
+  const sources = [
+    { label: t("readGoogleReviews"), url: GOOGLE_REVIEWS_URL },
+    { label: t("readBookingReviews"), url: BOOKING_REVIEWS_URL },
+  ]
 
-                <p className="text-xs text-muted-foreground mb-3 line-clamp-3">{review.comment}</p>
-
-                <div className="border-t pt-2">
-                  <p className="font-medium text-sm">{review.name}</p>
-                  {review.location && <p className="text-xs text-muted-foreground">{review.location}</p>}
-                  {review.date && <p className="text-xs text-muted-foreground mt-0.5">{review.date}</p>}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      <div className="text-center">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto mb-6">
-          <div className="text-center">
-            <div className="text-2xl font-bold text-primary">{displayedAvg}</div>
-            <div className="flex items-center justify-center gap-1 mb-1">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className={`w-3 h-3 ${i < Math.round(displayedAvg) ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"}`}
-                />
+  return (
+    <section aria-labelledby="guest-reviews" className={className}>
+      <div className="mx-auto max-w-6xl px-2 sm:px-6">
+        <div className="grid overflow-hidden rounded-2xl border border-[#165367]/15 bg-white shadow-sm lg:grid-cols-2">
+          <div className="min-w-0 px-6 py-8 text-[#103e50] sm:p-10 lg:p-12">
+            <p className="mb-3 text-xs font-medium uppercase tracking-[0.17em] text-[#446575]">{PROPERTY.name}</p>
+            <Heading id="guest-reviews" className="text-balance font-cinzel text-2xl font-bold leading-tight sm:text-3xl">
+              {standalone ? t("guestReviewLink") : t("reviewsTitle")}
+            </Heading>
+            <p className="mb-6 mt-3 text-pretty leading-relaxed text-[#45616a]">{t("reviewsDescription")}</p>
+            <div className="divide-y divide-[#113f50]/15 border-y border-[#113f50]/15">
+              {sources.map(({ label, url }) => (
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer"
+                  className="group flex min-h-14 items-center justify-between gap-3 py-3 font-semibold hover:underline underline-offset-4">
+                  {label}
+                  <ArrowUpRight aria-hidden size={19} className="shrink-0 motion-safe:transition-transform group-hover:translate-x-0.5" />
+                </a>
               ))}
             </div>
-            <div className="text-xs text-muted-foreground">{t("averageRating")}</div>
+            <p className="mb-3 mt-6 text-sm text-[#45616a]">{t("alreadyStayed")}</p>
+            <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#10556a] px-3 py-3 text-sm font-semibold text-white hover:bg-[#0a3f51] sm:px-5">
+              <PenLine size={17} aria-hidden className="shrink-0" />
+              {t("writeGoogleReview")}
+            </a>
           </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-primary">{displayedTotal}+</div>
-            <div className="text-xs text-muted-foreground">{t("totalReviews")}</div>
-          </div>
-          <div className="text-center">
-            <div className="text-2xl font-bold text-primary">{displayedSatisfaction}%</div>
-            <div className="text-xs text-muted-foreground">{t("satisfaction")}</div>
-          </div>
-          <div className="text-center">
-            {stats?.bySource && Object.keys(stats.bySource).length > 0 ? (
-              <div className="flex flex-wrap gap-1 justify-center mb-1">
-                {Object.entries(stats.bySource)
-                  .slice(0, 3)
-                  .map(([src]) => (
-                    <Badge key={src} className={`text-[9px] px-1 ${getSourceBadgeClass(src)}`}>
-                      {getSourceLabel(src)}
-                    </Badge>
-                  ))}
-              </div>
-            ) : (
-              <div className="flex flex-wrap gap-1 justify-center mb-1">
-                <Badge className="bg-blue-600 text-white text-[9px] px-1">Booking</Badge>
-                <Badge className="bg-pink-600 text-white text-[9px] px-1">Airbnb</Badge>
-              </div>
-            )}
-            <div className="text-xs text-muted-foreground">Fonti verificate</div>
-          </div>
+          <GooglePlace />
         </div>
-
-        <Button asChild variant="outline" size="sm" className="bg-transparent hover:bg-primary/10">
-          <Link href="/recensioni">
-            <MessageCircle className="w-4 h-4 mr-2" />
-            {t("readAllReviews")}
-          </Link>
-        </Button>
       </div>
     </section>
   )

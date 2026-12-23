@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Slider } from "@/components/ui/slider"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Filter, X, Users, Euro, Star } from "lucide-react"
+import { Filter, X, Users, Euro } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 
 export function RoomFilters() {
@@ -16,7 +16,6 @@ export function RoomFilters() {
   const [isOpen, setIsOpen] = useState(false)
   const [priceRange, setPriceRange] = useState([100, 300])
   const [guests, setGuests] = useState("")
-  const [rating, setRating] = useState("")
   const [amenities, setAmenities] = useState<string[]>([])
 
   const amenityOptions = [
@@ -37,12 +36,11 @@ export function RoomFilters() {
   const clearFilters = () => {
     setPriceRange([100, 300])
     setGuests("")
-    setRating("")
     setAmenities([])
   }
 
   const activeFiltersCount =
-    (priceRange[0] !== 100 || priceRange[1] !== 300 ? 1 : 0) + (guests ? 1 : 0) + (rating ? 1 : 0) + amenities.length
+    (priceRange[0] !== 100 || priceRange[1] !== 300 ? 1 : 0) + (guests ? 1 : 0) + amenities.length
 
   return (
     <div className="mb-8">
@@ -79,13 +77,6 @@ export function RoomFilters() {
               <X className="w-3 h-3 cursor-pointer" onClick={() => setGuests("")} />
             </Badge>
           )}
-          {rating && (
-            <Badge variant="secondary" className="flex items-center gap-1">
-              <Star className="w-3 h-3" />
-              {rating}+ {t("stars")}
-              <X className="w-3 h-3 cursor-pointer" onClick={() => setRating("")} />
-            </Badge>
-          )}
           {amenities.map((amenity) => (
             <Badge key={amenity} variant="secondary" className="flex items-center gap-1">
               {amenity}
@@ -98,7 +89,7 @@ export function RoomFilters() {
       {isOpen && (
         <Card className="mb-6">
           <CardContent className="p-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <label className="text-sm font-medium mb-3 block">{t("pricePerNight")}</label>
                 <div className="px-2">
@@ -128,21 +119,6 @@ export function RoomFilters() {
                     <SelectItem value="2">2 {t("guests")}</SelectItem>
                     <SelectItem value="3">3 {t("guests")}</SelectItem>
                     <SelectItem value="4">4+ {t("guests")}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <label className="text-sm font-medium mb-3 block">{t("minRating")}</label>
-                <Select value={rating} onValueChange={setRating}>
-                  <SelectTrigger>
-                    <SelectValue placeholder={t("selectRating")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="4.5">4.5+ {t("stars")}</SelectItem>
-                    <SelectItem value="4.0">4.0+ {t("stars")}</SelectItem>
-                    <SelectItem value="3.5">3.5+ {t("stars")}</SelectItem>
-                    <SelectItem value="3.0">3.0+ {t("stars")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

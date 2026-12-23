@@ -141,9 +141,9 @@ export default function CamerePage() {
                 </div>
                 <div className="flex flex-col items-center gap-2 group hover:scale-110 transition-transform duration-300">
                   <div className="w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-full flex items-center justify-center group-hover:shadow-lg transition-shadow">
-                    <Sparkles className="w-6 h-6 text-primary" />
+                    <Waves className="w-6 h-6 text-primary" aria-hidden="true" />
                   </div>
-                  <span className="text-sm font-medium">{t("service5Star")}</span>
+                  <span className="text-sm font-medium text-balance">{t("outdoorPool")}</span>
                 </div>
               </div>
             </div>
