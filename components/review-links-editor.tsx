@@ -168,13 +168,20 @@ export function ReviewLinksEditor() {
       <div className="max-w-2xl space-y-1">
         <h2 className="font-semibold">Recensioni Google</h2>
         <p className="text-sm text-muted-foreground">
-          Il carosello aggiorna i commenti tramite ReplyOnTheFly. Google sceglie fino a cinque recensioni per pertinenza.
-          Usa “Gestisci link” solo per mettere in evidenza singole valutazioni accanto al carosello.
+          Il sito controlla ogni ora i commenti di Google tramite ReplyOnTheFly e presenta per primi i più recenti disponibili.
+          Senza una scheda collegata, Google ne seleziona fino a cinque per pertinenza. “Gestisci link” serve solo
+          per le valutazioni in evidenza.
         </p>
         <a href="https://www.replyonthefly.com/tools/google-reviews-widget" target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center gap-1 py-1 text-sm underline underline-offset-4">
           Come funziona il carosello <ExternalLink size={14} aria-hidden />
         </a>
+        <p className="text-sm text-muted-foreground">
+          Per ricevere più commenti in ordine di data, chi gestisce la scheda Google può
+          {" "}<a href="https://www.replyonthefly.com/signup?intent=website_widget" target="_blank" rel="noopener noreferrer"
+            className="font-medium underline underline-offset-4">collegare AL 22 al piano gratuito</a>.
+          Controlla i permessi di gestione richiesti da Google. Per il carosello non servono risposte automatiche.
+        </p>
       </div>
       <Dialog open={open} onOpenChange={toggle}>
         <Button asChild className="min-h-11" variant="outline"><DialogTrigger>Gestisci link</DialogTrigger></Button>

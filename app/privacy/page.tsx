@@ -6,10 +6,27 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Shield, Eye, Lock, Users, Mail, Phone } from "lucide-react"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 import { useLanguage } from "@/components/language-provider"
-import { ReviewPrivacyNotice } from "@/components/review-consent"
+
+function ReviewPrivacyNotice() {
+  const { t } = useLanguage()
+  return (
+    <>
+      <h3 className="font-semibold">{t("externalReviewsTitle")}</h3>
+      <p>{t("externalReviewsPrivacy")}</p>
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        <a className="underline underline-offset-4" href="https://www.replyonthefly.com/privacy" target="_blank" rel="noopener noreferrer">
+          {t("privacyPolicy")} ReplyOnTheFly
+        </a>
+        <a className="underline underline-offset-4" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+          {t("privacyPolicy")} Google
+        </a>
+      </div>
+    </>
+  )
+}
 
 export default function PrivacyPage() {
-  const { ref: heroRef, isVisible: heroVisible } = useScrollAnimation()
+  const { ref: heroRef, isVisible: heroVisible } = useScrollAnimation<HTMLDivElement>()
   const { t } = useLanguage()
 
 const PRIVACY_CONTACT = {
@@ -110,11 +127,7 @@ const PRIVACY_CONTACT = {
                   <li>{t("trustedProviders")}</li>
                   <li>{t("explicitConsent")}</li>
                 </ul>
-                <h3 className="font-semibold">{t("externalReviewsTitle")}</h3>
                 <ReviewPrivacyNotice />
-                <a className="inline-block underline underline-offset-4" href="/cookies">
-                  {t("manageCookiePreferences")}
-                </a>
               </CardContent>
             </Card>
 

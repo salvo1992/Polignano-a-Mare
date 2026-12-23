@@ -10,16 +10,16 @@ import { useState, useEffect } from "react"
 import { useLanguage } from "@/components/language-provider"
 import {
   allPreferences,
+  COOKIE_CONSENT_EVENT,
   necessaryOnlyPreferences,
-  notifyReviewConsent,
+  notifyCookieConsent,
   readPreferences,
-  ReviewConsent,
   type CookiePreferences,
-} from "@/components/review-consent"
+} from "@/components/cookie-preferences"
 
 export default function CookiePage() {
   const { t } = useLanguage()
-  const { ref: heroRef, isVisible: heroVisible } = useScrollAnimation()
+  const { ref: heroRef, isVisible: heroVisible } = useScrollAnimation<HTMLDivElement>()
   const [preferences, setPreferences] = useState<CookiePreferences>(necessaryOnlyPreferences)
   const [isLoaded, setIsLoaded] = useState(false)
   const [notification, setNotification] = useState<string | null>(null)
@@ -36,8 +36,8 @@ export default function CookiePage() {
     }
 
     loadPreferences()
-    window.addEventListener("al22:review-consent", loadPreferences)
-    return () => window.removeEventListener("al22:review-consent", loadPreferences)
+    window.addEventListener(COOKIE_CONSENT_EVENT, loadPreferences)
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, loadPreferences)
   }, [])
 
   const showNotification = (message: string) => {
@@ -51,7 +51,7 @@ export default function CookiePage() {
       localStorage.setItem("cookie-consent-date", new Date().toISOString())
       localStorage.setItem("cookie-banner-dismissed", "true")
 
-      notifyReviewConsent()
+      notifyCookieConsent()
 
       if (newPrefs.analytics) {
         console.log("[v0] Analytics cookies enabled")
@@ -190,7 +190,6 @@ export default function CookiePage() {
                       <div className="w-4 h-4 bg-white rounded-full mx-1 shadow-sm"></div>
                     </button>
                   </div>
-                  <ReviewConsent checked={preferences.externalReviews} onToggle={() => togglePreference("externalReviews")} />
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 pt-4">

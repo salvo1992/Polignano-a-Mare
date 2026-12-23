@@ -8,11 +8,11 @@ import { Cookie, Settings, X, Check } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import {
   allPreferences,
+  COOKIE_CONSENT_EVENT,
   necessaryOnlyPreferences,
-  notifyReviewConsent,
-  ReviewConsent,
+  notifyCookieConsent,
   type CookiePreferences,
-} from "@/components/review-consent"
+} from "@/components/cookie-preferences"
 
 export function CookieConsent() {
   const { t } = useLanguage()
@@ -33,10 +33,10 @@ export function CookieConsent() {
       }
     }
     syncBanner()
-    window.addEventListener("al22:review-consent", syncBanner)
+    window.addEventListener(COOKIE_CONSENT_EVENT, syncBanner)
     return () => {
       clearTimeout(timer)
-      window.removeEventListener("al22:review-consent", syncBanner)
+      window.removeEventListener(COOKIE_CONSENT_EVENT, syncBanner)
     }
   }, [])
 
@@ -55,7 +55,7 @@ export function CookieConsent() {
   const saveCookiePreferences = (prefs: CookiePreferences) => {
     localStorage.setItem("cookie-consent", JSON.stringify(prefs))
     localStorage.setItem("cookie-consent-date", new Date().toISOString())
-    notifyReviewConsent()
+    notifyCookieConsent()
 
     if (prefs.analytics) {
       console.log("[v0] Analytics cookies enabled")
@@ -86,7 +86,7 @@ export function CookieConsent() {
                   <Cookie className="w-8 h-8 text-primary animate-bounce" />
                   <div>
                     <h3 className="font-cinzel text-lg font-semibold text-primary mb-2">{t("cookieSettings")}</h3>
-                    <p className="text-sm text-muted-foreground">{t("cookiesExplanation")} {t("externalReviewsInfo")}</p>
+                    <p className="text-sm text-muted-foreground">{t("cookiesExplanation")}</p>
                   </div>
                 </div>
 
@@ -184,7 +184,6 @@ export function CookieConsent() {
                   </div>
                   <p className="text-sm text-muted-foreground">{t("marketingCookiesAds")}</p>
                 </div>
-                <ReviewConsent checked={preferences.externalReviews} onToggle={() => togglePreference("externalReviews")} />
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 mt-8">

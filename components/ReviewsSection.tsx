@@ -5,6 +5,7 @@ import { ArrowUpRight, MapPin, PenLine, Star } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { GoogleReviewCarousel } from "@/components/google-review-carousel"
 import { PROPERTY } from "@/lib/property"
+import type { GoogleReviews } from "@/lib/public-reviews"
 import { BOOKING_REVIEWS_URL, GOOGLE_MAPS_EMBED_URL, GOOGLE_REVIEW_URL, GOOGLE_REVIEWS_URL, type ReviewLink } from "@/lib/review-links"
 
 function PlaceFrame() {
@@ -97,12 +98,15 @@ function SelectedRatings({ items }: { items: ReviewLink[] }) {
   )
 }
 
-export default function ReviewsSection({ standalone, className, items = [] }: {
+export default function ReviewsSection({ standalone, className, items = [], reviews }: {
   standalone?: boolean
   className?: string
   items?: ReviewLink[]
+  reviews?: GoogleReviews
 }) {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
+  const comments = reviews?.comments || []
+  const summary = reviews?.summary
   const Heading = standalone ? "h1" : "h2"
   const sources = [
     { label: t("readBookingReviews"), url: BOOKING_REVIEWS_URL, hint: t("bookingReviewSort") },
@@ -111,41 +115,58 @@ export default function ReviewsSection({ standalone, className, items = [] }: {
 
   return (
     <section aria-labelledby="guest-reviews" className={className}>
-      <div className="mx-auto max-w-6xl px-2 sm:px-6">
-        <div className="grid overflow-hidden rounded-2xl border border-[#165367]/15 bg-white text-[#103e50] shadow-sm lg:grid-cols-[46%_54%]">
-          <div className="min-w-0 px-4 pt-6 sm:px-8 sm:pt-8">
-            <p className="mb-3 text-xs font-medium uppercase tracking-[0.17em] text-[#446575]">{PROPERTY.name}</p>
-            <Heading id="guest-reviews" className="text-balance font-cinzel text-2xl font-bold leading-tight sm:text-3xl">
-              {standalone ? t("guestReviewLink") : t("reviewsTitle")}
+      <div className="mx-auto max-w-6xl px-3 sm:px-6">
+        <div className="overflow-hidden rounded-2xl border border-[#165367]/15 bg-white px-4 py-7 text-[#103e50] shadow-sm sm:p-9">
+          <div className="mb-6 text-center">
+            <p className="mb-2 text-xs font-medium uppercase tracking-[0.17em] text-[#446575]">{PROPERTY.name} · Polignano a Mare</p>
+            <Heading id="guest-reviews" className="text-balance font-cinzel text-2xl font-semibold leading-tight sm:text-3xl">
+              {standalone ? t("guestReviewLink") : t("carouselHeading")}
             </Heading>
-            <div className="mt-5">
-              {items.length ? <SelectedRatings items={items} /> :
-                <p className="mb-6 text-pretty leading-relaxed text-[#45616a]">{t("reviewsDescription")}</p>}
-            </div>
           </div>
-          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <GoogleReviewCarousel />
-          </div>
-          <div className="min-w-0 px-4 pb-6 sm:px-8 sm:pb-8">
-            <div className="divide-y divide-[#113f50]/15 border-y border-[#113f50]/15">
-              {sources.map(({ label, url, hint }) => (
-                <a key={url} href={url} target="_blank" rel="noopener noreferrer"
-                  className="group flex min-h-14 items-center justify-between gap-3 py-3">
-                  <span>
-                    <span className="block font-semibold underline-offset-4 group-hover:underline">{label}</span>
-                    <span className="mt-0.5 block text-pretty text-sm text-[#45616a]">{hint}</span>
-                  </span>
-                  <ArrowUpRight aria-hidden size={19} className="shrink-0 motion-safe:transition-transform group-hover:translate-x-0.5" />
-                </a>
-              ))}
+          <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-9">
+            <div className="min-w-0">
+              {comments.length > 0 ? <GoogleReviewCarousel comments={comments} /> : (
+                <p className="mb-6 text-pretty text-center leading-relaxed text-[#45616a]">{t("reviewsDescription")}</p>
+              )}
+              {(comments.length > 0 || summary) && (
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-[#45616a]">
+                  {summary && (
+                    <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer"
+                      className="inline-flex min-h-9 items-center gap-1.5 hover:underline">
+                      <Star aria-hidden size={15} className="fill-[#b37c29] text-[#b37c29]" />
+                      <strong>{summary.rating.toLocaleString(language, { maximumFractionDigits: 1 })}/5</strong>
+                      <span>· {summary.count} {t("carouselDefault")}</span>
+                    </a>
+                  )}
+                  <a href="https://www.replyonthefly.com/tools/google-reviews-widget?utm_source=al22suite.com&utm_medium=referral&utm_campaign=reviews-widget-badge&utm_content=website"
+                    target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center underline underline-offset-4">
+                    Reviews by ReplyOnTheFly
+                  </a>
+                </div>
+              )}
             </div>
-            <p className="mb-3 mt-6 text-sm text-[#45616a]">{t("alreadyStayed")}</p>
-            <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#10556a] px-3 py-3 text-sm font-semibold text-white hover:bg-[#0a3f51] sm:px-5">
-              <PenLine size={17} aria-hidden className="shrink-0" />
-              {t("writeGoogleReview")}
-            </a>
-            <GooglePlace />
+            <div className="min-w-0">
+              <SelectedRatings items={items} />
+              <div className="divide-y divide-[#113f50]/15 border-y border-[#113f50]/15">
+                {sources.map(({ label, url, hint }) => (
+                  <a key={url} href={url} target="_blank" rel="noopener noreferrer"
+                    className="group flex min-h-14 items-center justify-between gap-3 py-3">
+                    <span>
+                      <span className="block font-semibold underline-offset-4 group-hover:underline">{label}</span>
+                      <span className="mt-0.5 block text-pretty text-sm text-[#45616a]">{hint}</span>
+                    </span>
+                    <ArrowUpRight aria-hidden size={19} className="shrink-0 motion-safe:transition-transform group-hover:translate-x-0.5" />
+                  </a>
+                ))}
+              </div>
+              <p className="mb-3 mt-6 text-sm text-[#45616a]">{t("alreadyStayed")}</p>
+              <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#10556a] px-3 py-3 text-sm font-semibold text-white hover:bg-[#0a3f51] sm:px-5">
+                <PenLine size={17} aria-hidden className="shrink-0" />
+                {t("writeGoogleReview")}
+              </a>
+              <GooglePlace />
+            </div>
           </div>
         </div>
       </div>

@@ -10,12 +10,12 @@ import { useState, useEffect } from "react"
 import { useLanguage } from "@/components/language-provider"
 import {
   allPreferences,
+  COOKIE_CONSENT_EVENT,
   necessaryOnlyPreferences,
-  notifyReviewConsent,
+  notifyCookieConsent,
   readPreferences,
-  ReviewConsent,
   type CookiePreferences,
-} from "@/components/review-consent"
+} from "@/components/cookie-preferences"
 
 const STORAGE_KEY = "cookie-consent"
 const STORAGE_AT = "cookie-consent-date"
@@ -56,12 +56,12 @@ export default function CookiesPage() {
         localStorage.removeItem(STORAGE_KEY)
         localStorage.removeItem(STORAGE_AT)
         localStorage.removeItem(BANNER_DISMISSED)
-        if (saved) notifyReviewConsent()
+        if (saved) notifyCookieConsent()
       }
     } catch {}
     setLoaded(true)
-    window.addEventListener("al22:review-consent", syncPreferences)
-    return () => window.removeEventListener("al22:review-consent", syncPreferences)
+    window.addEventListener(COOKIE_CONSENT_EVENT, syncPreferences)
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, syncPreferences)
   }, [])
 
   const show = (msg: string) => {
@@ -74,7 +74,7 @@ export default function CookiesPage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs))
       localStorage.setItem(STORAGE_AT, new Date().toISOString())
       localStorage.setItem(BANNER_DISMISSED, "true")
-      notifyReviewConsent()
+      notifyCookieConsent()
       return true
     } catch {
       return false
@@ -106,7 +106,7 @@ export default function CookiesPage() {
       localStorage.removeItem(STORAGE_KEY)
       localStorage.removeItem(STORAGE_AT)
       localStorage.removeItem(BANNER_DISMISSED)
-      notifyReviewConsent()
+      notifyCookieConsent()
       show("✅ Preferenze reimpostate.")
     } catch {
       show(t("errorSavingPreferences"))
@@ -117,7 +117,6 @@ export default function CookiesPage() {
     t("necessaryCookiesTitle"),
     preferences.analytics && t("analyticsCookiesTitle"),
     preferences.marketing && t("marketingCookiesTitle"),
-    preferences.externalReviews && t("externalReviewsTitle"),
   ].filter(Boolean).join(" + ")
 
   if (!loaded) {
@@ -208,8 +207,6 @@ export default function CookiesPage() {
                   <div className="w-4 h-4 bg-white rounded-full mx-1 shadow" />
                 </button>
               </div>
-
-              <ReviewConsent checked={preferences.externalReviews} onToggle={() => toggle("externalReviews")} />
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <Button onClick={onlyNecessary} variant="outline" className="flex-1">

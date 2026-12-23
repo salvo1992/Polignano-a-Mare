@@ -116,7 +116,7 @@ export function reviewGuests(bookings: readonly ReviewBooking[], now = new Date(
 }
 
 export function reviewMessage(reviewUrl: string) {
-  return `Grazie per aver soggiornato da ${PROPERTY.name}! Se ti va, puoi raccontare la tua esperienza su Google. Ogni opinione ci aiuta a migliorare.\n\n${reviewUrl}`
+  return `Grazie per aver soggiornato da ${PROPERTY.name}! Se ti va, ci racconti in due righe su Google com’è andato il soggiorno? Ogni opinione ci aiuta a migliorare.\n\n${reviewUrl}`
 }
 
 export function reviewChatUrl(number: string, message: string) {

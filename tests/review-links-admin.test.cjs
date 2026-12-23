@@ -48,6 +48,8 @@ require.extensions['.ts'] = (module, filename) => {
 
 const { GET, PUT } = require('../app/api/admin/review-links/route')
 const { getPublicReviewLinks } = require('../lib/review-links-server')
+const { getGoogleReviews } = require('../lib/public-reviews-server')
+const { GOOGLE_PLACE_ID } = require('../lib/review-links')
 beforeEach(() => {
   docs.clear()
   tags.length = 0
@@ -65,6 +67,37 @@ function request(body, token = 'admin') {
 const put = (items, revision = 0) => PUT(request({ revision, items }))
 const item = (id, date = '2024-01', host = 'maps.app.goo.gl') => ({
   date, url: 'https://' + host + '/example' + String(id).padStart(10, '0'),
+})
+
+test('public feed sends only the Google place and widget options, never browser data or credentials', async t => {
+  const stub = t.mock.method(global, 'fetch', async () => Response.json({
+    placeId: GOOGLE_PLACE_ID,
+    reviews: [{
+      author: 'Test', publishedAt: new Date().toISOString(), text: 'Example', rating: 1,
+      authorPhoto: 'https://example.invalid/avatar', internal: 'not for display',
+    }],
+  }))
+  const reviews = await getGoogleReviews()
+  assert.equal(reviews.comments[0].text, 'Example')
+  assert.doesNotMatch(JSON.stringify(reviews), /internal|avatar/)
+  const [url, options] = stub.mock.calls[0].arguments
+  assert.equal(url.origin + url.pathname, 'https://www.replyonthefly.com/api/public/widget-reviews')
+  assert.deepEqual(Object.fromEntries(url.searchParams), { place: GOOGLE_PLACE_ID, max: '50', quotes: 'false' })
+  assert.deepEqual(Object.keys(options.headers).sort(), ['Accept', 'User-Agent'])
+  assert.equal(options.redirect, 'error')
+  assert.ok(options.signal instanceof AbortSignal)
+})
+
+test('a provider block, network failure or invalid feed never fabricates a comment or a rating', async t => {
+  const stub = t.mock.method(global, 'fetch')
+  for (const response of [
+    () => Promise.reject(new Error('timeout')), () => new Response(null, { status: 403 }),
+    () => new Response(null, { status: 502 }), () => new Response('invalid json'),
+    () => Response.json({ placeId: GOOGLE_PLACE_ID, rating: 5, reviewCount: 7, blocked: true, reviews: [] }),
+  ]) {
+    stub.mock.mockImplementation(response)
+    assert.deepEqual(await getGoogleReviews(true), { comments: [], summary: null })
+  }
 })
 
 test('only verified administrators can read or replace review links', async () => {

@@ -11,7 +11,7 @@ require.extensions['.ts'] = require.extensions['.tsx'] = (module, filename) => {
   module.require = name => load(name.startsWith('@/') ? path.resolve(__dirname, '..', name.slice(2)) : name)
   const { outputText } = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
     fileName: filename,
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+    compilerOptions: { esModuleInterop: true, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   })
   module._compile(outputText, filename)
 }
@@ -22,7 +22,8 @@ const { ReviewRequests } = require('../components/review-requests')
 const { LanguageProvider } = require('../components/language-provider')
 const ReviewsSection = require('../components/ReviewsSection').default
 const { BOOKING_REVIEWS_URL, GOOGLE_REVIEWS_URL, GOOGLE_MAPS_EMBED_URL } = require('../lib/review-links')
-const { hasReviewConsent, reviewFrameHeight, REVIEW_WIDGET_DOCUMENT } = require('../lib/google-review-widget')
+const { parsePublicReviews, recentReviews } = require('../lib/public-reviews')
+const { GOOGLE_PLACE_ID } = require('../lib/review-links')
 const now = new Date('2026-07-12T11:00:00Z')
 const recent = {
   id: 'guest-A', status: 'confirmed', checkIn: '2026-07-08', checkOut: '2026-07-10',
@@ -119,8 +120,7 @@ test('public review sections use the right links and wait for activation before 
       assert.ok(markup.includes('href="' + url + '"'))
     }
     assert.match(markup, /Mostra la scheda Google/)
-    assert.match(markup, /Leggi i commenti qui/)
-    assert.match(markup, /ReplyOnTheFly e Google/)
+    assert.doesNotMatch(markup, /Leggi i commenti qui|ReplyOnTheFly|Caricamento delle recensioni/)
     assert.doesNotMatch(markup, /<iframe|aggregateRating|reviews\.js|<script/)
     assert.doesNotMatch(markup.replace(/<[^>]*>/g, ''), /4\.8|4\.9|250\+|Marco Rossi|Firestore|Caricamento/)
   }
@@ -131,44 +131,59 @@ test('public review sections use the right links and wait for activation before 
   assert.equal(new URL(BOOKING_REVIEWS_URL).hash, '#tab-reviews')
 })
 
-test('the external review carousel needs current, explicit consent regardless of previous cookie choices', () => {
-  const now = new Date().toISOString()
-  const granted = JSON.stringify({ externalReviews: true, marketing: false, analytics: false })
-  assert.equal(hasReviewConsent(granted, now), true)
-  for (const raw of [null, '{}', 'invalid', 'null', '{"externalReviews":"true"}',
-    '{"externalReviews":false}', '{"analytics":true,"marketing":true,"necessary":true}']) {
-    assert.equal(hasReviewConsent(raw, now), false)
+const firstComment = {
+  author: 'Test A', rating: 2, publishedAt: '2026-06-14T15:22:17.157213463Z',
+  text: 'Prima prova', authorUri: 'https://www.google.com/maps/contrib/123/reviews',
+}
+const secondComment = {
+  author: 'Test B', rating: 1, publishedAt: '2026-07-07T10:00:00Z',
+  authorUri: 'javascript:alert(123)', text: 'Prova', fullText: 'Seconda prova <img src=x>',
+}
+const makeFeed = (...reviews) => ({ placeId: GOOGLE_PLACE_ID, reviews, reviewCount: 19, rating: 4.1 })
+
+test('only valid textual comments from the correct, active property are eligible regardless of rating', () => {
+  for (const data of [null, {}, { ...makeFeed(firstComment), blocked: true },
+    { ...makeFeed(firstComment), placeId: 'other' }]) {
+    assert.deepEqual(parsePublicReviews(data), { comments: [], summary: null })
   }
-  for (const date of [null, '', 'invalid', new Date(Date.now() - 360 * 86400000).toISOString(),
-    new Date(Date.now() + 86400000).toISOString()]) {
-    assert.equal(hasReviewConsent(granted, date), false)
-  }
+  const { comments, summary } = parsePublicReviews(makeFeed(
+    firstComment, secondComment, firstComment, null, { ...firstComment, text: '   ', author: 'empty' },
+    { ...firstComment, author: 'bad score', rating: 6 }, { ...firstComment, publishedAt: 'not a date' },
+    { ...firstComment, author: 'missing', rating: null }, { ...firstComment, author: '' },
+  ))
+  assert.deepEqual(summary, { rating: 4.1, count: 19 })
+  assert.deepEqual(comments.map(c => c.rating), [1, 2])
+  assert.equal(comments[0].profile, null)
+  assert.equal(comments[1].profile, firstComment.authorUri)
+  assert.equal(comments[1].publishedAt, '2026-06-14T15:22:17.157Z')
 })
 
-test('the carousel uses the public property id with no static seed or positive rating filter', () => {
-  assert.match(REVIEW_WIDGET_DOCUMENT, /src="https:\/\/www\.replyonthefly\.com\/widget\/reviews\.js"/)
-  assert.match(REVIEW_WIDGET_DOCUMENT, /data-place-id="ChIJT2kHwwrLRxMRA5GwBrAdrmk"/)
-  assert.match(REVIEW_WIDGET_DOCUMENT, /data-layout="carousel"/)
-  assert.doesNotMatch(REVIEW_WIDGET_DOCUMENT, /data-rotf-seed|data-min|api_key|firebase|bookingId/i)
-  const message = { type: 'al22:reviews-size', height: 343 }
-  assert.equal(reviewFrameHeight(message), 345)
-  assert.equal(reviewFrameHeight({ ...message, height: 9000 }), 1200)
-  for (const input of [null, {}, false, { type: 'other', height: 343 },
-    ...[0, 100, -1, 120.5, '200', NaN, Infinity].map(height => ({ ...message, height }))]) {
-    assert.equal(reviewFrameHeight(input), null)
-  }
+test('age filters follow the Rome calendar and exclude future or year-old comments', () => {
+  const dates = ['2025-12-23T12:00:00Z', '2025-12-24T05:10:00Z', '2026-05-31T21:59:59Z',
+    '2026-05-31T22:00:00Z', '2026-09-10T18:00:00Z', '2026-12-24T05:00:00Z']
+  const feed = parsePublicReviews(makeFeed(...dates.map((publishedAt, i) => ({ ...firstComment, text: String(i), publishedAt }))))
+  const today = new Date('2026-12-23T16:30:00Z')
+  assert.deepEqual(recentReviews(feed, false, today).comments.map(c => c.text), ['4', '3'])
+  assert.deepEqual(recentReviews(feed, true, today).comments.map(c => c.text), ['4', '3', '2', '1'])
 })
 
-test('direct visits to the widget still sandbox third-party scripts and prevent indexing', async () => {
-  const { GET } = require('../app/google-review-widget/route')
-  const response = GET()
-  const csp = response.headers.get('content-security-policy')
-  assert.match(csp, /sandbox allow-scripts/)
-  assert.doesNotMatch(csp, /allow-same-origin|allow-top-navigation/)
-  assert.match(csp, /frame-ancestors 'self'/)
-  assert.match(response.headers.get('x-robots-tag'), /noindex/)
-  assert.equal(response.headers.get('referrer-policy'), 'no-referrer')
-  assert.equal(await response.text(), REVIEW_WIDGET_DOCUMENT)
+test('the first comment is readable in initial HTML, with safe attribution and no external embeds or trackers', () => {
+  for (const standalone of [true, false]) {
+    for (const list of [[firstComment, secondComment], [firstComment]]) {
+      const reviews = parsePublicReviews(makeFeed(...list))
+      const markup = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(ReviewsSection, { standalone, reviews })))
+      assert.match(markup, /Reviews by ReplyOnTheFly/)
+      assert.match(markup, /<blockquote/)
+      assert.match(markup, /Prima prova/)
+      assert.ok(markup.includes(firstComment.authorUri))
+      assert.doesNotMatch(markup, /<iframe|<script|<img|javascript:|reviews\.js|Leggi i commenti qui|aggregateRating/)
+      if (list.length === 2) {
+        assert.ok(markup.indexOf('Seconda prova &lt;img') < markup.indexOf('Prima prova'))
+        assert.match(markup, /Recensione successiva/)
+        assert.match(markup, /Recensione precedente/)
+      } else assert.doesNotMatch(markup, /Recensione successiva/)
+    }
+  }
 })
 
 test('individual Google ratings open directly and keep the month precision and supplied order', () => {
