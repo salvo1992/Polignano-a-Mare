@@ -13,27 +13,19 @@ function WidgetFrame() {
   const wrapper = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [height, setHeight] = useState(0)
-  const [started, setStarted] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const [attempt, setAttempt] = useState(0)
+  const [phase, setPhase] = useState<"waiting" | "loading" | "retry" | "failed">("waiting")
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout>
     const resize = (event: MessageEvent) => {
       if (!frame.current || event.source !== frame.current.contentWindow || event.origin !== "null") return
       const size = reviewFrameHeight(event.data)
-      if (!size) return
-      clearTimeout(timer)
-      setHeight(size)
+      if (size) setHeight(size)
     }
     window.addEventListener("message", resize)
 
     // On the homepage the reviews can be far below the fold. Start the timeout
     // and the external request together, when the visitor reaches this section.
-    const start = () => {
-      setStarted(true)
-      timer = setTimeout(() => setFailed(true), 12000)
-    }
+    const start = () => setPhase("loading")
     let observer: IntersectionObserver | undefined
     if (wrapper.current && window.IntersectionObserver) {
       observer = new IntersectionObserver(([entry]) => {
@@ -46,13 +38,20 @@ function WidgetFrame() {
     return () => {
       observer?.disconnect()
       window.removeEventListener("message", resize)
-      clearTimeout(timer)
     }
-  }, [attempt])
+  }, [])
+
+  // Reload the isolated frame once on a stalled connection. Never poll a
+  // rendered carousel or start another request after the second timeout.
+  useEffect(() => {
+    if (height || phase === "waiting" || phase === "failed") return
+    const timer = setTimeout(() => setPhase(phase === "loading" ? "retry" : "failed"), 6000)
+    return () => clearTimeout(timer)
+  }, [height, phase])
 
   return (
     <div ref={wrapper} className="relative rounded-xl border border-[#165367]/15 bg-white p-3 sm:p-4">
-      {failed ? (
+      {phase === "failed" ? (
         <div className="space-y-3 px-2 py-6 text-sm" role="status">
           <p>{t("carouselError")}</p>
           <div className="flex flex-wrap gap-4 font-medium">
@@ -61,17 +60,26 @@ function WidgetFrame() {
               {t("readGoogleReviews")} <ArrowUpRight aria-hidden size={16} />
             </a>
             <button type="button" className="min-h-11 underline underline-offset-4"
-              onClick={() => { setStarted(false); setFailed(false); setAttempt(value => value + 1) }}>
+              onClick={() => setPhase("loading")}>
               {t("carouselRetry")}
             </button>
           </div>
         </div>
       ) : (
         <>
-          {!height && <p className="absolute inset-0 grid place-items-center text-sm" role="status">{t("carouselBusy")}</p>}
+          {!height && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm" role="status">
+              <p>{t("carouselBusy")}</p>
+              {phase === "retry" && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4"
+                href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
+                {t("readGoogleReviews")} <ArrowUpRight aria-hidden size={16} />
+              </a>}
+            </div>
+          )}
           <div style={{ height: height || 340 }}>
-            {started && (
+            {phase !== "waiting" && (
               <iframe
+                key={phase}
                 ref={frame}
                 title={t("carouselDefault")}
                 sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
