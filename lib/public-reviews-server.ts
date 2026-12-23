@@ -1,7 +1,8 @@
 import "server-only"
 import { unstable_cache } from "next/cache"
 import { GOOGLE_PLACE_ID } from "./review-links"
-import { parsePublicReviews, recentReviews, type GoogleReviews } from "./public-reviews"
+import { parsePublicReviews, recentReviews, type PublicReviews } from "./public-reviews"
+import { publicGuestReviews } from "./guest-reviews-server"
 import { PROPERTY } from "./property"
 
 // Public server-side widget feed, documented under "External Services":
@@ -23,7 +24,7 @@ const getFeed = unstable_cache(async () => {
   return { data: parsePublicReviews(await res.json()), fetchedAt: Date.now() }
 }, ["google-review-feed-v1", GOOGLE_PLACE_ID], { revalidate: 3600 })
 
-export async function getGoogleReviews(standalone = false): Promise<GoogleReviews> {
+export async function getGoogleReviews(standalone = false): Promise<PublicReviews> {
   try {
     const { data, fetchedAt } = await getFeed()
     if (Date.now() - fetchedAt < 86400000) return recentReviews(data, standalone)
@@ -31,4 +32,9 @@ export async function getGoogleReviews(standalone = false): Promise<GoogleReview
     // Keep the property links and any independent ratings available on failure.
   }
   return { comments: [], summary: null }
+}
+
+export async function getPublicReviews(standalone = false): Promise<PublicReviews> {
+  const [google, direct] = await Promise.all([getGoogleReviews(standalone), publicGuestReviews()])
+  return recentReviews({ summary: google.summary, comments: [...direct, ...google.comments] }, standalone)
 }

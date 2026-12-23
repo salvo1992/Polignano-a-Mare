@@ -59,7 +59,7 @@ export function RoomsPreview() {
                       variant="secondary"
                       className="text-xs h-7 hover:bg-primary hover:text-primary-foreground transition-colors"
                     >
-                      {t("details")}
+                      {t("viewDetails")}
                     </Button>
                   </Link>
                 </div>
@@ -79,13 +79,13 @@ export function RoomsPreview() {
                     <div className="flex items-center gap-1">
                       <Bed className="w-4 h-4" />
                       <span>
-                        {room.beds} {t("bed")}
+                        {room.beds} {t(room.beds === 1 ? "bed" : "beds")}
                       </span>
                     </div>
                     <div className="flex items-center gap-1">
                       <Bath className="w-4 h-4" />
                       <span>
-                        {room.bathrooms} {t("bathroom")}
+                        {room.bathrooms} {t(room.bathrooms === 1 ? "bathroom" : "bathrooms")}
                       </span>
                     </div>
                   </div>

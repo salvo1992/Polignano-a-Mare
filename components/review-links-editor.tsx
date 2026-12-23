@@ -177,10 +177,8 @@ export function ReviewLinksEditor() {
           Come funziona il carosello <ExternalLink size={14} aria-hidden />
         </a>
         <p className="text-sm text-muted-foreground">
-          Per ricevere più commenti in ordine di data, chi gestisce la scheda Google può
-          {" "}<a href="https://www.replyonthefly.com/signup?intent=website_widget" target="_blank" rel="noopener noreferrer"
-            className="font-medium underline underline-offset-4">collegare AL 22 al piano gratuito</a>.
-          Controlla i permessi di gestione richiesti da Google. Per il carosello non servono risposte automatiche.
+          Per ricevere commenti direttamente sul sito, usa gli inviti personali qui sotto.
+          Una prenotazione Smoobu da sola non contiene una recensione.
         </p>
       </div>
       <Dialog open={open} onOpenChange={toggle}>

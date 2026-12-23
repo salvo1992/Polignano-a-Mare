@@ -72,7 +72,7 @@ ${price > 0 ? `${t("pricePerNightLabel")} €${price}${t("perNight")}` : "Verifi
 
               <div className="absolute top-4 left-4 flex flex-col gap-2">
                 {room.featured && <Badge className="bg-primary text-primary-foreground">{t("mostRequested")}</Badge>}
-                {!room.available && <Badge variant="destructive">{t("notAvailable")}</Badge>}
+                {!room.available && <Badge variant="destructive">{t("roomNotAvailable")}</Badge>}
                 {false /* Smoobu has no comparison price */ && <Badge className="bg-green-600 text-white">{t("specialOffer")}</Badge>}
               </div>
 
@@ -131,13 +131,13 @@ ${price > 0 ? `${t("pricePerNightLabel")} €${price}${t("perNight")}` : "Verifi
                 <div className="flex items-center gap-1">
                   <Bed className="w-4 h-4" />
                   <span>
-                    {room.beds} {t("bed")}
+                    {room.beds} {t(room.beds === 1 ? "bed" : "beds")}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
                   <Bath className="w-4 h-4" />
                   <span>
-                    {room.bathrooms} {t("bathroom")}
+                    {room.bathrooms} {t(room.bathrooms === 1 ? "bathroom" : "bathrooms")}
                   </span>
                 </div>
                 <div className="flex items-center gap-1">
@@ -148,10 +148,10 @@ ${price > 0 ? `${t("pricePerNightLabel")} €${price}${t("perNight")}` : "Verifi
 
               <div className="flex gap-2">
                 <Button asChild className="flex-1" disabled={!room.available}>
-                  <Link href={`/camere/${room.id}`}>{room.available ? t("details") : t("notAvailable")}</Link>
+                  <Link href={`/camere/${room.id}`}>{room.available ? t("viewDetails") : t("roomNotAvailable")}</Link>
                 </Button>
                 <Button asChild variant="outline" className="flex-1 bg-transparent" disabled={!room.available}>
-                  <Link href={`/prenota?room=${room.id}`}>{t("book")}</Link>
+                  <Link href={`/prenota?room=${room.id}`}>{t("bookRoom")}</Link>
                 </Button>
               </div>
             </div>

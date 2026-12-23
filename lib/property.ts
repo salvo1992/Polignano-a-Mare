@@ -11,7 +11,7 @@ export const PROPERTY = {
   telephoneUrl: `tel:${telephone.replace(/\s/g, "")}`,
   whatsapp,
   whatsappUrl: `https://wa.me/${whatsapp.replace(/\D/g, "")}`,
-  email: process.env.NEXT_PUBLIC_PRIVACY_EMAIL || "progettocale@gmail.com",
+  email: "progettocale@gmail.com",
   checkinTime,
   // Midnight at the end of the arrival day. The structured data uses the start time only.
   checkinWindow: `${checkinTime} – 24:00`,

@@ -73,12 +73,12 @@ export function RoomDetails({ roomId }: RoomDetailsProps) {
             <div className="text-center">
               <Bed className="w-8 h-8 mx-auto mb-2 text-primary" />
               <div className="font-semibold">{room.beds}</div>
-              <div className="text-sm text-muted-foreground">{t("bed")}</div>
+              <div className="text-sm text-muted-foreground">{t(room.beds === 1 ? "bed" : "beds")}</div>
             </div>
             <div className="text-center">
               <Bath className="w-8 h-8 mx-auto mb-2 text-primary" />
               <div className="font-semibold">{room.bathrooms}</div>
-              <div className="text-sm text-muted-foreground">{t("bathroom")}</div>
+              <div className="text-sm text-muted-foreground">{t(room.bathrooms === 1 ? "bathroom" : "bathrooms")}</div>
             </div>
             <div className="text-center">
               <Mountain className="w-8 h-8 mx-auto mb-2 text-primary" />

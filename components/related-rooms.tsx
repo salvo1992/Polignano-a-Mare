@@ -71,13 +71,13 @@ export function RelatedRooms({ currentRoomId }: RelatedRoomsProps) {
                   <div className="flex items-center gap-1">
                     <Bed className="w-4 h-4" />
                     <span>
-                      {room.beds} {t("bed")}
+                      {room.beds} {t(room.beds === 1 ? "bed" : "beds")}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Bath className="w-4 h-4" />
                     <span>
-                      {room.bathrooms} {t("bathroom")}
+                      {room.bathrooms} {t(room.bathrooms === 1 ? "bathroom" : "bathrooms")}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
@@ -88,10 +88,10 @@ export function RelatedRooms({ currentRoomId }: RelatedRoomsProps) {
 
                 <div className="flex gap-2">
                   <Button asChild className="flex-1" disabled={!room.available}>
-                    <Link href={`/camere/${room.id}`}>{room.available ? t("details") : t("notAvailable")}</Link>
+                    <Link href={`/camere/${room.id}`}>{room.available ? t("viewDetails") : t("roomNotAvailable")}</Link>
                   </Button>
                   <Button asChild variant="outline" className="flex-1 bg-transparent" disabled={!room.available}>
-                    <Link href={`/prenota?room=${room.id}`}>{t("book")}</Link>
+                    <Link href={`/prenota?room=${room.id}`}>{t("bookRoom")}</Link>
                   </Button>
                 </div>
               </CardContent>

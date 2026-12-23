@@ -16,11 +16,17 @@ require.extensions['.ts'] = require.extensions['.tsx'] = (module, filename) => {
   })
   module._compile(outputText, filename)
 }
+// Reproduce production, where the privacy inbox is configured separately.
+process.env.NEXT_PUBLIC_PRIVACY_EMAIL = 'privacy@example.test'
 const { pageMetadata } = require('../lib/seo')
 const { PROPERTY } = require('../lib/property')
 const { LodgingJsonLd } = require('../components/lodging-json-ld')
 const sitemap = require('../app/sitemap').default
 const robots = require('../app/robots').default
+
+test('the public contact email is independent of the privacy inbox', () => {
+  assert.equal(PROPERTY.email, 'progettocale@gmail.com')
+})
 
 test('only public pages appear in the sitemap, with distinct Italian and social metadata', () => {
   const paths = ['/', '/camere', '/camere/1', '/camere/2', '/servizi', '/prenota', '/recensioni', '/contatti', '/cosa-vedere']

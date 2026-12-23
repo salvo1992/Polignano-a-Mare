@@ -5,9 +5,9 @@ import useEmblaCarousel from "embla-carousel-react"
 import { ArrowLeft, ArrowRight, Pause, Play, Star } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { GOOGLE_REVIEWS_URL } from "@/lib/review-links"
-import type { GoogleComment } from "@/lib/public-reviews"
+import type { GuestComment } from "@/lib/public-reviews"
 
-export function GoogleReviewCarousel({ comments }: { comments: GoogleComment[] }) {
+export function GuestReviewCarousel({ comments }: { comments: GuestComment[] }) {
   const { t, language } = useLanguage()
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(true)
@@ -51,14 +51,14 @@ export function GoogleReviewCarousel({ comments }: { comments: GoogleComment[] }
   const nav = "grid size-11 shrink-0 place-items-center rounded-full border border-[#165367]/25 bg-white text-[#10475b] hover:bg-[#e2f1f3] focus-visible:outline-offset-2"
 
   return (
-    <div role="region" aria-label={t("carouselDefault")} className="min-w-0 rounded-2xl bg-[#eff7f7]"
+    <div role="region" aria-label={t("guestReviewLink")} className="min-w-0 rounded-2xl bg-[#eff7f7]"
       onPointerEnter={event => { if (event.pointerType === "mouse") setHovering(true) }}
       onPointerLeave={() => setHovering(false)}
       onFocus={event => { if (event.target.matches(":focus-visible")) setPaused(true) }}>
       <div ref={viewport} className="overflow-hidden rounded-2xl">
         <div className="flex touch-pan-y touch-pinch-zoom items-start">
           {comments.map((comment, i) => (
-            <figure key={comment.publishedAt + comment.author}
+            <figure key={comment.source + comment.publishedAt + comment.author + i}
               aria-hidden={i !== index}
               className={`min-w-0 flex-[0_0_100%] px-5 text-center sm:px-10 lg:px-14 ${index === i ? "" : "h-0"}`}>
               <div role="img" aria-label={comment.rating + "/5"} className="mb-4 flex justify-center gap-1 pt-7 sm:pt-9">
@@ -66,7 +66,7 @@ export function GoogleReviewCarousel({ comments }: { comments: GoogleComment[] }
                   <Star key={n} aria-hidden size={19} className={n <= comment.rating ? "fill-[#b37c29] text-[#b37c29]" : "text-[#84979a]"} />
                 ))}
               </div>
-              <blockquote dir="auto" cite={GOOGLE_REVIEWS_URL}
+              <blockquote dir="auto" cite={comment.source === "google" ? GOOGLE_REVIEWS_URL : undefined}
                 className={`mx-auto max-w-[42rem] whitespace-pre-line text-pretty break-words [overflow-wrap:anywhere] font-[family-name:var(--font-playfair)] leading-relaxed ${comment.text.length > 350 ? "text-base sm:text-lg" : "text-xl sm:text-2xl"}`}>
                 “{comment.text}”
               </blockquote>
@@ -75,7 +75,7 @@ export function GoogleReviewCarousel({ comments }: { comments: GoogleComment[] }
                   <a href={comment.profile} target="_blank" rel="noopener noreferrer" tabIndex={i === index ? 0 : -1}
                     className="font-semibold text-[#103e50] underline underline-offset-4">{comment.author}</a>
                 ) : <span className="font-semibold text-[#103e50]">{comment.author}</span>}
-                <span>Google Maps</span>
+                <span>{comment.source === "direct" ? t("siteReviewSource") : "Google Maps"}</span>
                 <span aria-hidden>·</span>
                 <time dateTime={comment.publishedAt}>{date.format(new Date(comment.publishedAt))}</time>
               </figcaption>

@@ -2,10 +2,10 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import ReviewsSection from "@/components/ReviewsSection"
 import { getPublicReviewLinks } from "@/lib/review-links-server"
-import { getGoogleReviews } from "@/lib/public-reviews-server"
+import { getPublicReviews } from "@/lib/public-reviews-server"
 
 export default async function ReviewsPage() {
-  const [items, reviews] = await Promise.all([getPublicReviewLinks(), getGoogleReviews(true)])
+  const [items, reviews] = await Promise.all([getPublicReviewLinks(), getPublicReviews(true)])
   return (
     <>
       <Header />

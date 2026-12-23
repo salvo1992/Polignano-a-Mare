@@ -20,7 +20,8 @@ const feedSchema = z.object({
   rating: z.number().min(1).max(5).optional(),
 })
 
-export type GoogleComment = {
+export type GuestComment = {
+  source: "direct" | "google"
   author: string
   profile: string | null
   rating: number
@@ -28,16 +29,17 @@ export type GoogleComment = {
   text: string
 }
 
-export type GoogleReviews = {
-  comments: GoogleComment[]
+export type PublicReviews = {
+  comments: GuestComment[]
+  // Only Google's own aggregate. Never pool direct comments with it.
   summary: { rating: number; count: number } | null
 }
 
-export function parsePublicReviews(value: unknown): GoogleReviews {
+export function parsePublicReviews(value: unknown): PublicReviews {
   const parsed = feedSchema.safeParse(value)
   if (!parsed.success) return { comments: [], summary: null }
   const { rating, reviewCount, reviews } = parsed.data
-  const comments: GoogleComment[] = []
+  const comments: GuestComment[] = []
   for (const raw of reviews) {
     const result = reviewSchema.safeParse(raw)
     if (!result.success) continue
@@ -48,7 +50,7 @@ export function parsePublicReviews(value: unknown): GoogleReviews {
       /^https:\/\/www\.google\.com\/maps\/contrib\/\d+(?:\/reviews)?\/?$/.test(authorUri) ? authorUri : null
     const iso = new Date(publishedAt).toISOString()
     if (comments.some(row => row.publishedAt === iso && row.author === author)) continue
-    comments.push({ author, profile, rating, publishedAt: iso, text: content })
+    comments.push({ source: "google", author, profile, rating, publishedAt: iso, text: content })
   }
   comments.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
   return { comments, summary: rating && reviewCount ? { rating, count: reviewCount } : null }
@@ -56,7 +58,7 @@ export function parsePublicReviews(value: unknown): GoogleReviews {
 
 const rome = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" })
 
-export function recentReviews(feed: GoogleReviews, standalone: boolean, now = new Date()): GoogleReviews {
+export function recentReviews(feed: PublicReviews, standalone: boolean, now = new Date()): PublicReviews {
   // The home page covers this calendar month and the preceding six months.
   // The dedicated page also offers earlier comments, always less than a year old.
   const today = rome.format(now)
@@ -69,6 +71,6 @@ export function recentReviews(feed: GoogleReviews, standalone: boolean, now = ne
       const date = new Date(row.publishedAt)
       const day = rome.format(date)
       return date <= now && (standalone ? day > since : day >= since)
-    }).slice(0, 12),
+    }).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, 12),
   }
 }

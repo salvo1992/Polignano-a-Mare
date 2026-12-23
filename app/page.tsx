@@ -8,12 +8,12 @@ import { Footer } from "@/components/footer"
 import { LodgingJsonLd } from "@/components/lodging-json-ld"
 import { pageMetadata } from "@/lib/seo"
 import { getPublicReviewLinks } from "@/lib/review-links-server"
-import { getGoogleReviews } from "@/lib/public-reviews-server"
+import { getPublicReviews } from "@/lib/public-reviews-server"
 
 export const metadata = pageMetadata("/")
 
 export default async function HomePage() {
-  const [items, reviews] = await Promise.all([getPublicReviewLinks(), getGoogleReviews()])
+  const [items, reviews] = await Promise.all([getPublicReviewLinks(), getPublicReviews()])
   return (
     <main className="min-h-screen">
       <LodgingJsonLd />

@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowUpRight, MapPin, PenLine, Star } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
-import { GoogleReviewCarousel } from "@/components/google-review-carousel"
+import { GuestReviewCarousel } from "@/components/guest-review-carousel"
 import { PROPERTY } from "@/lib/property"
-import type { GoogleReviews } from "@/lib/public-reviews"
+import type { PublicReviews } from "@/lib/public-reviews"
 import { BOOKING_REVIEWS_URL, GOOGLE_MAPS_EMBED_URL, GOOGLE_REVIEW_URL, GOOGLE_REVIEWS_URL, type ReviewLink } from "@/lib/review-links"
 
 function PlaceFrame() {
@@ -102,11 +102,12 @@ export default function ReviewsSection({ standalone, className, items = [], revi
   standalone?: boolean
   className?: string
   items?: ReviewLink[]
-  reviews?: GoogleReviews
+  reviews?: PublicReviews
 }) {
   const { t, language } = useLanguage()
   const comments = reviews?.comments || []
   const summary = reviews?.summary
+  const ratingsFirst = items.length > 0 && (!comments.length || items[0].date.slice(0, 7) > comments[0].publishedAt.slice(0, 7))
   const Heading = standalone ? "h1" : "h2"
   const sources = [
     { label: t("readBookingReviews"), url: BOOKING_REVIEWS_URL, hint: t("bookingReviewSort") },
@@ -124,11 +125,11 @@ export default function ReviewsSection({ standalone, className, items = [], revi
             </Heading>
           </div>
           <div className="grid min-w-0 items-center gap-6 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:gap-9">
-            <div className="min-w-0">
-              {comments.length > 0 ? <GoogleReviewCarousel comments={comments} /> : (
+            <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:row-span-2">
+              {comments.length > 0 ? <GuestReviewCarousel comments={comments} /> : (
                 <p className="mb-6 text-pretty text-center leading-relaxed text-[#45616a]">{t("reviewsDescription")}</p>
               )}
-              {(comments.length > 0 || summary) && (
+              {(comments.some(item => item.source === "google") || summary) && (
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-[#45616a]">
                   {summary && (
                     <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer"
@@ -145,8 +146,12 @@ export default function ReviewsSection({ standalone, className, items = [], revi
                 </div>
               )}
             </div>
-            <div className="min-w-0">
-              <SelectedRatings items={items} />
+            {items.length > 0 && (
+              <div className={`min-w-0 -mb-5 lg:col-start-2 lg:row-start-1 lg:self-end ${ratingsFirst ? "order-first" : ""}`}>
+                <SelectedRatings items={items} />
+              </div>
+            )}
+            <div className="min-w-0 lg:col-start-2 lg:self-start">
               <div className="divide-y divide-[#113f50]/15 border-y border-[#113f50]/15">
                 {sources.map(({ label, url, hint }) => (
                   <a key={url} href={url} target="_blank" rel="noopener noreferrer"

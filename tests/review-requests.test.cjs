@@ -186,6 +186,15 @@ test('the first comment is readable in initial HTML, with safe attribution and n
   }
 })
 
+test('direct guest comments have their own attribution, no invented Google score or map link', () => {
+  const direct = { source: 'direct', profile: null, author: 'A.', text: 'Una prova per il sito.', rating: 2, publishedAt: '2026-12-23T09:00:00Z' }
+  const reviews = { comments: [direct], summary: null }
+  const markup = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(ReviewsSection, { reviews })))
+  assert.match(markup, /Recensione raccolta da AL 22/)
+  assert.ok(markup.includes(direct.text))
+  assert.doesNotMatch(markup, /blockquote[^>]*cite=|Reviews by ReplyOnTheFly|aggregateRating/)
+})
+
 test('individual Google ratings open directly and keep the month precision and supplied order', () => {
   const items = [
     { date: '2026-12', url: 'https://maps.app.goo.gl/example1', rating: 3 },

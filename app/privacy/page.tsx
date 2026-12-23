@@ -13,6 +13,8 @@ function ReviewPrivacyNotice() {
     <>
       <h3 className="font-semibold">{t("externalReviewsTitle")}</h3>
       <p>{t("externalReviewsPrivacy")}</p>
+      <h3 className="font-semibold">{t("siteReviewSource")}</h3>
+      <p>{t("siteReviewNotice")} <a className="underline" href="mailto:progettocale@gmail.com">progettocale@gmail.com</a>.</p>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
         <a className="underline underline-offset-4" href="https://www.replyonthefly.com/privacy" target="_blank" rel="noopener noreferrer">
           {t("privacyPolicy")} ReplyOnTheFly

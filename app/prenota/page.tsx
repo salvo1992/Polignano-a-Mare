@@ -466,8 +466,7 @@ export default function PrenotaPage() {
                       </svg>
                     </div>
                     <p className="text-center text-sm text-muted-foreground">
-                      {t("bookingPaymentDescription") ||
-                        "Pagamento sicuro con carte di credito, Klarna, Apple Pay e Google Pay"}
+                      {t("bookingPaymentDescription")}
                     </p>
                   </div>
 
