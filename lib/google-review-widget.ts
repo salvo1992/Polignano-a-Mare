@@ -8,17 +8,27 @@ export const REVIEW_WIDGET_DOCUMENT = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.replyonthefly.com/widget/reviews.js; connect-src https://www.replyonthefly.com https://replyonthefly.com; style-src 'unsafe-inline'; img-src data: https://*.googleusercontent.com https://*.gstatic.com https://www.google.com https://www.replyonthefly.com">
   <style>body{margin:0;font:14px system-ui,sans-serif;color:#103e50}main{display:flow-root}</style>
 </head><body>
 <main>
-  <script src="https://www.replyonthefly.com/widget/reviews.js" data-place-id="${GOOGLE_PLACE_ID}" data-layout="carousel" data-theme="light" data-cta="false" async></script>
+  <script src="https://www.replyonthefly.com/widget/reviews.js" data-place-id="${GOOGLE_PLACE_ID}" data-layout="carousel" data-theme="light" data-cta="false" crossorigin="anonymous" async></script>
 </main>
 <script>
-  new ResizeObserver(([entry]) => {
-    const height = Math.ceil(entry.contentRect.height)
-    if (height >= 120) parent.postMessage({ type: 'al22:reviews-size', height }, '*')
-  }).observe(document.querySelector('main'))
+  const box = document.querySelector('main')
+  let last = 0
+  function reportSize() {
+    // Measure rendered content, excluding the placeholder reserved by the widget.
+    const widget = box.querySelector('script + *')
+    if (!widget || widget.style.minHeight) return
+    const height = Math.ceil(box.getBoundingClientRect().height)
+    if (height < 120 || height === last) return
+    last = height
+    parent.postMessage({ type: 'al22:reviews-size', height }, '*')
+  }
+  window.addEventListener('load', reportSize)
+  new MutationObserver(reportSize).observe(box, { attributes:true, subtree:true, childList:true })
+  if ('ResizeObserver' in window) new ResizeObserver(reportSize).observe(box)
+  reportSize()
 </script>
 </body></html>`
 

@@ -6,7 +6,7 @@ import { ArrowUpRight, MessageSquareText, X } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { photos } from "@/lib/property-photos"
 import { GOOGLE_REVIEWS_URL } from "@/lib/review-links"
-import { hasReviewConsent, REVIEW_WIDGET_DOCUMENT, reviewFrameHeight } from "@/lib/google-review-widget"
+import { hasReviewConsent, reviewFrameHeight } from "@/lib/google-review-widget"
 
 function WidgetFrame() {
   const { t } = useLanguage()
@@ -68,9 +68,9 @@ function WidgetFrame() {
       ) : (
         <>
           {!height && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm" role="status">
+            <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-white text-sm" role="status">
               <p>{t("carouselBusy")}</p>
-              {phase === "retry" && <a className="inline-flex min-h-11 items-center gap-1 underline underline-offset-4"
+              {phase === "retry" && <a className="pointer-events-auto inline-flex min-h-11 items-center gap-1 underline underline-offset-4"
                 href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer">
                 {t("readGoogleReviews")} <ArrowUpRight aria-hidden size={16} />
               </a>}
@@ -84,9 +84,9 @@ function WidgetFrame() {
                 title={t("carouselDefault")}
                 sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
                 referrerPolicy="no-referrer"
-                srcDoc={REVIEW_WIDGET_DOCUMENT}
+                src="/google-review-widget"
                 className="block h-full w-full border-0"
-                style={{ visibility: height ? "visible" : "hidden" }}
+                tabIndex={height ? 0 : -1}
               />
             )}
           </div>

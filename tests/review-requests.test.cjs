@@ -159,6 +159,18 @@ test('the carousel uses the public property id with no static seed or positive r
   }
 })
 
+test('direct visits to the widget still sandbox third-party scripts and prevent indexing', async () => {
+  const { GET } = require('../app/google-review-widget/route')
+  const response = GET()
+  const csp = response.headers.get('content-security-policy')
+  assert.match(csp, /sandbox allow-scripts/)
+  assert.doesNotMatch(csp, /allow-same-origin|allow-top-navigation/)
+  assert.match(csp, /frame-ancestors 'self'/)
+  assert.match(response.headers.get('x-robots-tag'), /noindex/)
+  assert.equal(response.headers.get('referrer-policy'), 'no-referrer')
+  assert.equal(await response.text(), REVIEW_WIDGET_DOCUMENT)
+})
+
 test('individual Google ratings open directly and keep the month precision and supplied order', () => {
   const items = [
     { date: '2026-12', url: 'https://maps.app.goo.gl/example1', rating: 3 },
