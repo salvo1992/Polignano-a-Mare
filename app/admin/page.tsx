@@ -20,6 +20,7 @@ import { RoomStatusToggle } from "@/components/room-status-toggle"
 import { GuestsTracking } from "@/components/guests-tracking"
 import { SmoobuSyncPanel } from "@/components/smoobu-sync-panel"
 import { ReviewRequests } from "@/components/review-requests"
+import { ReviewLinksEditor } from "@/components/review-links-editor"
 import { SmoobuCredentialsSettings } from "@/components/smoobu-credentials-settings"
 import { BookingBlockDates } from "@/components/booking-block-dates"
 import { BookingCalendarFiltered } from "@/components/booking-calendar-filtered"
@@ -752,6 +753,7 @@ function AdminInner() {
               <SmoobuCredentialsSettings />
 
               <SmoobuSyncPanel />
+              <ReviewLinksEditor />
               <ReviewRequests bookings={bookings} bookingsState={bookingsState} />
 
               <BookingBlockDates />

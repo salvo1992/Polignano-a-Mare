@@ -125,6 +125,27 @@ test('public review sections use the right links and wait for activation before 
   assert.ok(GOOGLE_MAPS_EMBED_URL.includes('0x69ae1db006b09103'))
   assert.ok(GOOGLE_REVIEWS_URL.includes('0x69ae1db006b09103'))
   assert.ok(BOOKING_REVIEWS_URL.includes('booking.com/hotel/it/approdo-polignano-a-mare'))
+  assert.equal(new URL(BOOKING_REVIEWS_URL).hash, '#tab-reviews')
+})
+
+test('individual Google ratings open directly and keep the month precision and supplied order', () => {
+  const items = [
+    { date: '2026-12', url: 'https://maps.app.goo.gl/example1', rating: 3 },
+    { date: '2026-12', url: 'https://maps.app.goo.gl/example2', rating: 5 },
+    { date: '2026-07-14', url: 'https://maps.app.goo.gl/example3', topic: 'Accoglienza' },
+  ]
+  for (const standalone of [true, false]) {
+    const markup = renderToStaticMarkup(createElement(LanguageProvider, null, createElement(ReviewsSection, { standalone, items })))
+    assert.ok(markup.indexOf(items[0].url) < markup.indexOf(items[1].url))
+    assert.ok(markup.indexOf(items[1].url) < markup.indexOf('<details'))
+    assert.ok(markup.indexOf(items[2].url) > markup.indexOf('<details'))
+    for (const item of items) assert.ok(markup.includes('href="' + item.url + '" target="_blank" rel="noopener noreferrer"'))
+    const text = markup.replace(/<[^>]*>/g, '')
+    assert.match(text, /3\/5dicembre 2026.*5\/5dicembre 2026.*Accoglienza14 luglio 2026/)
+    assert.match(text, /Ordina recensioni per.*Più recenti/)
+    assert.match(text, /Più pertinenti.*Più recenti/)
+    assert.doesNotMatch(markup, /<iframe|aggregateRating/)
+  }
 })
 
 test('legacy clients cannot create review placeholders or receive fabricated comments', async () => {

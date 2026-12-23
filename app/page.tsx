@@ -7,10 +7,12 @@ import ReviewsSection from "@/components/ReviewsSection"
 import { Footer } from "@/components/footer"
 import { LodgingJsonLd } from "@/components/lodging-json-ld"
 import { pageMetadata } from "@/lib/seo"
+import { getPublicReviewLinks } from "@/lib/review-links-server"
 
 export const metadata = pageMetadata("/")
 
-export default function HomePage() {
+export default async function HomePage() {
+  const items = await getPublicReviewLinks()
   return (
     <main className="min-h-screen">
       <LodgingJsonLd />
@@ -19,7 +21,7 @@ export default function HomePage() {
       <StorySection />
       <ServicesSection />
       <RoomsPreview />
-      <ReviewsSection className="mb-16" />
+      <ReviewsSection items={items} className="mb-16" />
       <Footer />
     </main>
   )
